@@ -1,2 +1,37 @@
 # ZENYX
-ZENYX
+
+**ZENYX** is an Android Minecraft launcher project focused on Java Edition, with an official-app handoff planned for Bedrock Edition.
+
+## Current implementation
+
+- Android application foundation using Kotlin and Jetpack Compose
+- ZENYX home dashboard
+- Bottom navigation for Home, Versions, Downloads, Mods, and Settings
+- Side navigation for secondary launcher sections
+- Initial navigation and feature-status screens
+- GitHub Actions debug APK workflow
+
+The current dashboard is a UI foundation. It does **not** yet launch Minecraft, authenticate Microsoft accounts, download game content, or provide cloud services.
+
+## Planned platform
+
+- Minecraft Java integration based on a reviewed and compatible launcher engine
+- Bedrock handoff to the official Minecraft Android app
+- Microsoft sign-in and entitlement-aware account handling
+- Version, profile, mod-loader, mod, shader, and resource-pack management
+- In-game content center and building downloader
+- Cloud backup, sync, and web dashboard
+- Low-memory optimization and real-device performance testing
+
+## Build
+
+The GitHub Actions workflow builds a debug APK on pushes to `main` and on manual dispatch.
+
+Open **Actions → Android Debug Build**, then download the `zenyx-debug-apk` artifact from a successful run. Extract the ZIP and install the contained `app-debug.apk`; the artifact ZIP itself is not an APK.
+
+## Important notes
+
+- A ZENYX account does not grant Minecraft ownership. Microsoft authentication and valid game entitlements are required for supported official account flows.
+- Bedrock gameplay uses the official Minecraft app when installed and licensed.
+- Performance depends on the device, renderer, game version, resolution, mods, and settings. No fixed FPS is guaranteed.
+- Planned features are not considered complete until implemented and tested.
