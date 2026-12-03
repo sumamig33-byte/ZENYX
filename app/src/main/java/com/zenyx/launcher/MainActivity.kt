@@ -1,6 +1,7 @@
 package com.zenyx.launcher
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -11,160 +12,322 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private val Background = Color(0xFF0B0A10)
 private val Panel = Color(0xFF15131D)
-private val Purple = Color(0xFFA184FF)
+private val PanelRaised = Color(0xFF1C1926)
+private val Purple = Color(0xFFA78BFA)
 private val Muted = Color(0xFF9994A8)
 private val White = Color(0xFFF7F5FC)
 private val Border = Color(0xFF302C3B)
+
+private data class Destination(val label: String, val icon: ImageVector)
+
+private val bottomDestinations = listOf(
+    Destination("Home", Icons.Default.Home),
+    Destination("Versions", Icons.Default.Storage),
+    Destination("Downloads", Icons.Default.Download),
+    Destination("Mods", Icons.Default.Extension),
+    Destination("Settings", Icons.Default.Settings)
+)
+
+private val drawerDestinations = listOf(
+    "Accounts", "Servers", "Skins", "Screenshots & Replays",
+    "Cloud Sync", "Performance Center", "Community Hub", "Diagnostics", "About"
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                ZenyxHome()
+                ZenyxApp(
+                    onUnavailable = { feature ->
+                        Toast.makeText(
+                            this,
+                            "$feature is planned but not connected in this preview.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ZenyxHome() {
-    var selected by remember { mutableStateOf("Java Edition") }
+private fun ZenyxApp(onUnavailable: (String) -> Unit) {
+    var selectedTab by remember { mutableStateOf("Home") }
+    var selectedDrawerItem by remember { mutableStateOf("") }
+    val drawerState = rememberDrawerState(initialValue = androidx.compose.material3.DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Background
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = Panel,
+                drawerContentColor = White
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("ZENYX", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    Text("LAUNCHER MENU", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                }
+                drawerDestinations.forEach { item ->
+                    NavigationDrawerItem(
+                        label = { Text(item) },
+                        selected = selectedDrawerItem == item,
+                        onClick = {
+                            selectedDrawerItem = item
+                            selectedTab = item
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Purple.copy(alpha = 0.16f),
+                            selectedTextColor = Purple,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                }
+            }
+        },
+        scrimColor = Color.Black.copy(alpha = 0.68f)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 24.dp, vertical = 20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+        Scaffold(
+            containerColor = Background,
+            topBar = {
+                Row(
                     modifier = Modifier
-                        .background(Purple, RoundedCornerShape(13.dp))
-                        .padding(horizontal = 13.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                        .background(Background)
+                        .padding(horizontal = 20.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Z", color = Background, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(Purple, RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Z", color = Background, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                        Text("ZENYX", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 9.sp, letterSpacing = 1.8.sp)
+                    }
+                    Surface(
+                        color = Panel,
+                        shape = CircleShape,
+                        modifier = Modifier.size(40.dp).clickable { scope.launch { drawerState.open() } }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Menu, contentDescription = "Open menu", tint = White)
+                        }
+                    }
                 }
-                Column(modifier = Modifier.padding(start = 12.dp)) {
-                    Text("ZENYX", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+            },
+            bottomBar = {
+                NavigationBar(containerColor = Panel, contentColor = White) {
+                    bottomDestinations.forEach { destination ->
+                        NavigationBarItem(
+                            selected = selectedTab == destination.label,
+                            onClick = {
+                                selectedTab = destination.label
+                                selectedDrawerItem = ""
+                            },
+                            icon = { Icon(destination.icon, contentDescription = destination.label) },
+                            label = { Text(destination.label, fontSize = 10.sp) },
+                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                selectedIconColor = Purple,
+                                selectedTextColor = Purple,
+                                indicatorColor = Purple.copy(alpha = 0.14f),
+                                unselectedIconColor = Muted,
+                                unselectedTextColor = Muted
+                            )
+                        )
+                    }
                 }
             }
-
-            Spacer(Modifier.height(38.dp))
-            Text("CHOOSE YOUR", color = White, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-            Text("EDITION.", color = Purple, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("One place for your Minecraft worlds.", color = Muted, fontSize = 13.sp)
-
-            Spacer(Modifier.height(26.dp))
-            EditionCard(
-                title = "Java Edition",
-                subtitle = "Play the desktop edition on Android",
-                tag = "JAVA",
-                selected = selected == "Java Edition",
-                onClick = { selected = "Java Edition" }
-            )
-            Spacer(Modifier.height(12.dp))
-            EditionCard(
-                title = "Pocket / Bedrock",
-                subtitle = "Open the official Minecraft app",
-                tag = "BEDROCK",
-                selected = selected == "Pocket / Bedrock",
-                onClick = { selected = "Pocket / Bedrock" }
-            )
-
-            Spacer(Modifier.height(22.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Purple, RoundedCornerShape(14.dp))
-                    .padding(vertical = 17.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("COMING SOON", color = Background, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            }
-            Spacer(Modifier.height(9.dp))
-            Text(
-                "Game launching is still in development.",
-                modifier = Modifier.fillMaxWidth(),
-                color = Muted,
-                fontSize = 11.sp
-            )
-
-            Spacer(Modifier.weight(1f))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("ZENYX", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                Text("PREVIEW BUILD", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+        ) { innerPadding ->
+            when (selectedTab) {
+                "Home" -> HomeScreen(
+                    modifier = Modifier.padding(innerPadding),
+                    onUnavailable = onUnavailable,
+                    onNavigate = { selectedTab = it }
+                )
+                "Versions" -> FeatureScreen("Versions", "Install and manage separate Minecraft versions.", onUnavailable, Modifier.padding(innerPadding))
+                "Downloads" -> FeatureScreen("Downloads", "Your download queue and progress will appear here.", onUnavailable, Modifier.padding(innerPadding))
+                "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
+                "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
+                else -> FeatureScreen(selectedTab, "This section is part of the ZENYX roadmap.", onUnavailable, Modifier.padding(innerPadding))
             }
         }
     }
 }
 
 @Composable
-private fun EditionCard(
-    title: String,
-    subtitle: String,
-    tag: String,
-    selected: Boolean,
-    onClick: () -> Unit
+private fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onUnavailable: (String) -> Unit,
+    onNavigate: (String) -> Unit
 ) {
-    val stroke = if (selected) Purple else Border
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Panel, RoundedCornerShape(15.dp))
-            .border(1.dp, stroke, RoundedCornerShape(15.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 17.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(5.dp))
-            Text(subtitle, color = Muted, fontSize = 11.sp)
+        Spacer(Modifier.height(4.dp))
+        Text("YOUR GAME, YOUR WAY.", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp)
+        Text("Your Minecraft setup, all in one place.", color = Muted, fontSize = 13.sp)
+
+        Surface(color = Panel, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("JAVA EDITION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                        Spacer(Modifier.height(5.dp))
+                        Text("Ready for your next world?", color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Game engine integration is in progress.", color = Muted, fontSize = 11.sp)
+                    }
+                    Box(Modifier.size(44.dp).background(PanelRaised, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Purple, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                Box(
+                    Modifier.fillMaxWidth().background(Purple, RoundedCornerShape(12.dp))
+                        .clickable { onUnavailable("Java game launch") }.padding(vertical = 15.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("PLAY  ·  ENGINE INTEGRATION PENDING", color = Background, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                }
+            }
         }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            tag,
-            color = if (selected) Purple else Muted,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
-        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("PROFILES", "0", Modifier.weight(1f))
+            MetricCard("DOWNLOADS", "0", Modifier.weight(1f))
+            MetricCard("MODS", "0", Modifier.weight(1f))
+        }
+
+        Text("QUICK ACCESS", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickCard("Versions", Icons.Default.Storage, Modifier.weight(1f)) { onNavigate("Versions") }
+            QuickCard("Downloads", Icons.Default.Download, Modifier.weight(1f)) { onNavigate("Downloads") }
+            QuickCard("Mods", Icons.Default.Extension, Modifier.weight(1f)) { onNavigate("Mods") }
+        }
+
+        Text("YOUR LIBRARY", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("No game profiles yet", color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(5.dp))
+                Text("Installed versions and profiles will appear here when the Java engine is connected.", color = Muted, fontSize = 11.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("OPEN VERSION MANAGER  →", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { onNavigate("Versions") })
+            }
+        }
+
+        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Cloud, contentDescription = null, tint = Purple)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text("ZENYX CLOUD", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Account and sync services are not connected yet.", color = Muted, fontSize = 10.sp)
+                }
+                Text("SOON", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = modifier) {
+        Column(Modifier.padding(12.dp)) {
+            Text(value, color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Muted, fontSize = 9.sp, letterSpacing = 0.8.sp)
+        }
+    }
+}
+
+@Composable
+private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = modifier.clickable(onClick = onClick)) {
+        Column(Modifier.padding(vertical = 15.dp, horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null, tint = Purple, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(label, color = White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun FeatureScreen(
+    title: String,
+    description: String,
+    onUnavailable: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(title.uppercase(), color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text(description, color = Muted, fontSize = 13.sp)
+        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Text("FOUNDATION SCREEN", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("This section has navigation in place. Its game and cloud services still need implementation.", color = White, fontSize = 13.sp)
+                Spacer(Modifier.height(14.dp))
+                Text("VIEW DEVELOPMENT STATUS  →", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { onUnavailable(title) })
+            }
+        }
     }
 }
