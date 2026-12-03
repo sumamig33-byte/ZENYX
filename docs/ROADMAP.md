@@ -1,23 +1,59 @@
-# ZENYX Roadmap
+# ZENYX Development Roadmap
 
-## Phase 1 — Android shell
-- [x] Define the initial launcher structure.
-- [x] Add a Java / Pocket edition selection screen.
-- [ ] Run and verify the first Android build.
+This roadmap distinguishes the current code from planned work. A checkbox is marked complete only after implementation and verification.
 
-## Phase 2 — Java Edition
-- [ ] Review FoldCraftLauncher integration and license obligations.
-- [ ] Integrate the Java launcher engine.
-- [ ] Test installation, runtime selection, and game launch.
+## Phase 1 — Android launcher foundation
 
-## Phase 3 — Pocket / Bedrock
-- [ ] Detect the official Minecraft Android package.
-- [ ] Add a safe handoff to the installed game.
-- [ ] Explain that a valid game license is required.
+- [x] Kotlin / Jetpack Compose Android application shell
+- [x] ZENYX dashboard foundation
+- [x] Bottom navigation: Home, Versions, Downloads, Mods, Settings
+- [x] Secondary side navigation drawer
+- [x] GitHub Actions debug APK workflow
+- [ ] Verify the latest dashboard build on GitHub Actions
+- [ ] Install and smoke-test on physical Android devices
 
-## Phase 4 — Accounts and performance
-- [ ] Implement supported Microsoft authentication.
-- [ ] Verify game ownership and supported account flows.
-- [ ] Benchmark on real low-memory Android devices.
+## Phase 2 — Architecture and game engine
 
-Performance depends on hardware, game version, renderer, resolution, and settings. No fixed FPS result is promised.
+- [ ] Review FoldCraftLauncher and ZalithLauncher source, licenses, notices, and compatibility
+- [ ] Define clean engine integration boundaries and app modules
+- [ ] Integrate a compatible Minecraft Java launcher engine
+- [ ] Implement game file installation and Java runtime management
+- [ ] Implement versioned profiles, loaders, game directories, and launch configuration
+- [ ] Test real game launch and shutdown on supported devices
+
+## Phase 3 — Accounts and Bedrock handoff
+
+- [ ] Implement Microsoft OAuth using a supported public-client flow
+- [ ] Store tokens using Android secure storage; never collect Microsoft passwords
+- [ ] Check account identity and Minecraft entitlement before official Java launch
+- [ ] Add local/offline profiles with clear limitations
+- [ ] Detect the official Minecraft Android app and provide a safe Bedrock handoff
+
+## Phase 4 — Content and in-game services
+
+- [ ] Implement mod, shader, resource-pack, map, and modpack management
+- [ ] Build the ZENYX building library and supported structure import pipeline
+- [ ] Add background downloads, integrity checks, and compatibility warnings
+- [ ] Add an in-game center using supported game/mod integration points
+- [ ] Clearly separate content that can be applied live from changes requiring restart
+
+## Phase 5 — Cloud and website
+
+- [ ] Design a separate backend and API
+- [ ] Implement Microsoft-linked ZENYX account identity
+- [ ] Add encrypted backup and sync services
+- [ ] Build the official responsive website and cloud dashboard
+- [ ] Add community, creator, support, and administration services
+
+## Phase 6 — Quality, security, and release
+
+- [ ] Add unit, UI, and integration tests
+- [ ] Add automated build and release checks
+- [ ] Verify downloaded files and publish signed releases
+- [ ] Test Android versions and supported CPU architectures
+- [ ] Benchmark low-memory devices, including 2 GB RAM devices
+- [ ] Document known limitations and publish release notes
+
+## Performance policy
+
+A fixed FPS target cannot be guaranteed. Performance depends on hardware, renderer, Minecraft version, resolution, world complexity, mods, and thermal limits. ZENYX will use measured device testing rather than promise a specific frame rate.
