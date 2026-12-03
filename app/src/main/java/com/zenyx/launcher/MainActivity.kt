@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,11 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFF09090F)
-private val Panel = Color(0xFF151420)
-private val Purple = Color(0xFF9B7BFF)
-private val Muted = Color(0xFFAAA6BC)
-private val White = Color(0xFFF7F5FF)
+private val Background = Color(0xFF0B0A10)
+private val Panel = Color(0xFF15131D)
+private val Purple = Color(0xFFA184FF)
+private val Muted = Color(0xFF9994A8)
+private val White = Color(0xFFF7F5FC)
+private val Border = Color(0xFF302C3B)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,74 +64,72 @@ private fun ZenyxHome() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 22.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .background(Purple, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 13.dp, vertical = 8.dp)
-                    ) {
-                        Text("Z", color = Background, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    }
-                    Column(modifier = Modifier.padding(start = 12.dp)) {
-                        Text("ZENYX", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                        Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
-                    }
-                }
-
-                Spacer(Modifier.height(42.dp))
-                Text("YOUR WORLD.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("YOUR WAY.", color = Purple, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Choose an edition to continue.",
-                    color = Muted,
-                    fontSize = 14.sp
-                )
-
-                Spacer(Modifier.height(28.dp))
-                EditionCard(
-                    title = "Java Edition",
-                    subtitle = "Desktop Minecraft on Android",
-                    selected = selected == "Java Edition",
-                    onClick = { selected = "Java Edition" }
-                )
-                Spacer(Modifier.height(12.dp))
-                EditionCard(
-                    title = "Pocket / Bedrock",
-                    subtitle = "Open the official Minecraft app",
-                    selected = selected == "Pocket / Bedrock",
-                    onClick = { selected = "Pocket / Bedrock" }
-                )
-            }
-
-            Column {
-                Text(
-                    "STARTER BUILD · GAME LAUNCHING NOT CONNECTED",
-                    color = Muted,
-                    fontSize = 9.sp,
-                    letterSpacing = 1.sp
-                )
-                Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Purple, RoundedCornerShape(14.dp))
-                        .clickable { }
-                        .padding(vertical = 17.dp),
-                    contentAlignment = Alignment.Center
+                        .background(Purple, RoundedCornerShape(13.dp))
+                        .padding(horizontal = 13.dp, vertical = 8.dp)
                 ) {
-                    Text("CONTINUE  ·  $selected", color = Background, fontWeight = FontWeight.Bold)
+                    Text("Z", color = Background, fontSize = 25.sp, fontWeight = FontWeight.Black)
                 }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "ZENYX is an independent launcher project.",
-                    color = Muted,
-                    fontSize = 11.sp
-                )
+                Column(modifier = Modifier.padding(start = 12.dp)) {
+                    Text("ZENYX", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                }
+            }
+
+            Spacer(Modifier.height(38.dp))
+            Text("CHOOSE YOUR", color = White, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+            Text("EDITION.", color = Purple, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("One place for your Minecraft worlds.", color = Muted, fontSize = 13.sp)
+
+            Spacer(Modifier.height(26.dp))
+            EditionCard(
+                title = "Java Edition",
+                subtitle = "Play the desktop edition on Android",
+                tag = "JAVA",
+                selected = selected == "Java Edition",
+                onClick = { selected = "Java Edition" }
+            )
+            Spacer(Modifier.height(12.dp))
+            EditionCard(
+                title = "Pocket / Bedrock",
+                subtitle = "Open the official Minecraft app",
+                tag = "BEDROCK",
+                selected = selected == "Pocket / Bedrock",
+                onClick = { selected = "Pocket / Bedrock" }
+            )
+
+            Spacer(Modifier.height(22.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Purple, RoundedCornerShape(14.dp))
+                    .padding(vertical = 17.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("COMING SOON", color = Background, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            }
+            Spacer(Modifier.height(9.dp))
+            Text(
+                "Game launching is still in development.",
+                modifier = Modifier.fillMaxWidth(),
+                color = Muted,
+                fontSize = 11.sp
+            )
+
+            Spacer(Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("ZENYX", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                Text("PREVIEW BUILD", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
             }
         }
     }
@@ -136,24 +139,32 @@ private fun ZenyxHome() {
 private fun EditionCard(
     title: String,
     subtitle: String,
+    tag: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val stroke = if (selected) Purple else Color(0xFF302D3C)
+    val stroke = if (selected) Purple else Border
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Panel, RoundedCornerShape(16.dp))
-            .border(1.dp, stroke, RoundedCornerShape(16.dp))
+            .background(Panel, RoundedCornerShape(15.dp))
+            .border(1.dp, stroke, RoundedCornerShape(15.dp))
             .clickable(onClick = onClick)
-            .padding(18.dp),
+            .padding(horizontal = 16.dp, vertical = 17.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(5.dp))
-            Text(subtitle, color = Muted, fontSize = 12.sp)
+            Text(subtitle, color = Muted, fontSize = 11.sp)
         }
-        Text(if (selected) "SELECTED" else "SELECT", color = if (selected) Purple else Muted, fontSize = 10.sp)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            tag,
+            color = if (selected) Purple else Muted,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp
+        )
     }
 }
