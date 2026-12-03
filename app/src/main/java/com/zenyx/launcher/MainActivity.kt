@@ -58,13 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val Background = Color(0xFF0B0A10)
-private val Panel = Color(0xFF15131D)
-private val PanelRaised = Color(0xFF1C1926)
-private val Purple = Color(0xFFA78BFA)
-private val Muted = Color(0xFF9994A8)
-private val White = Color(0xFFF7F5FC)
-private val Border = Color(0xFF302C3B)
+private val Background = Color(0xFF101114)
+private val Panel = Color(0xFF191B20)
+private val PanelRaised = Color(0xFF23262C)
+private val Purple = Color(0xFFAA9DBD)
+private val Muted = Color(0xFFA1A3AA)
+private val White = Color(0xFFF1F1EF)
+private val Border = Color(0xFF303238)
 
 private data class Destination(val label: String, val icon: ImageVector)
 
