@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
@@ -45,6 +46,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +60,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zenyx.launcher.engine.EngineCoordinator
+import com.zenyx.launcher.engine.EngineSnapshot
+import com.zenyx.launcher.engine.UnavailableGameEngine
 import kotlinx.coroutines.launch
 
 private val Background = Color(0xFF1B1C20)
@@ -108,6 +114,12 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
     var selectedDrawerItem by remember { mutableStateOf("") }
     val drawerState = rememberDrawerState(initialValue = androidx.compose.material3.DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val engineCoordinator = remember { EngineCoordinator(UnavailableGameEngine()) }
+    val engineState by engineCoordinator.state.collectAsState()
+
+    LaunchedEffect(engineCoordinator) {
+        engineCoordinator.refresh()
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -202,6 +214,8 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
             when (selectedTab) {
                 "Home" -> HomeScreen(
                     modifier = Modifier.padding(innerPadding),
+                    engineState = engineState,
+                    onRefreshEngine = { scope.launch { engineCoordinator.refresh() } },
                     onUnavailable = onUnavailable,
                     onNavigate = { selectedTab = it }
                 )
@@ -218,6 +232,8 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
 @Composable
 private fun HomeScreen(
     modifier: Modifier = Modifier,
+    engineState: EngineSnapshot,
+    onRefreshEngine: () -> Unit,
     onUnavailable: (String) -> Unit,
     onNavigate: (String) -> Unit
 ) {
@@ -259,6 +275,8 @@ private fun HomeScreen(
                 }
             }
         }
+
+        EngineStatusCard(snapshot = engineState, onRefresh = onRefreshEngine)
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricCard("PROFILES", "0", Modifier.weight(1f))
@@ -308,6 +326,47 @@ private fun HomeScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun EngineStatusCard(snapshot: EngineSnapshot, onRefresh: () -> Unit) {
+    Surface(
+        color = Panel,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, Border),
+        shadowElevation = 1.dp
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("JAVA ENGINE STATUS", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                    Text(snapshot.phase.name.replace('_', ' '), color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Surface(
+                    color = PanelRaised,
+                    shape = RoundedCornerShape(9.dp),
+                    modifier = Modifier.clickable(onClick = onRefresh),
+                    border = BorderStroke(1.dp, Silver)
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh engine status", tint = White, modifier = Modifier.size(15.dp))
+                        Text("REFRESH", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Text(snapshot.message, color = Muted, fontSize = 11.sp)
+            Text(
+                "Installed game versions: ${snapshot.installedGameVersions.size}",
+                color = Muted,
+                fontSize = 10.sp
+            )
+        }
     }
 }
 
