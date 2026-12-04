@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
 private val Background = Color(0xFF101114)
 private val Panel = Color(0xFF191B20)
 private val PanelRaised = Color(0xFF23262C)
-private val Purple = Color(0xFFAA9DBD)
+private val Purple = Color(0xFFC2C5CC)
 private val Muted = Color(0xFFA1A3AA)
 private val White = Color(0xFFF1F1EF)
 private val Border = Color(0xFF303238)
