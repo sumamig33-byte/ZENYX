@@ -231,6 +231,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
                 "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
                 "Performance Center" -> PerformanceCenterScreen(Modifier.padding(innerPadding))
+                "About" -> AboutScreen(Modifier.padding(innerPadding))
                 else -> FeatureScreen(selectedTab, "This section is part of the ZENYX roadmap.", onUnavailable, Modifier.padding(innerPadding))
             }
         }
@@ -474,6 +475,52 @@ private data class PerformanceStats(
     val appHeapLimit: String,
     val lowMemory: Boolean
 )
+
+@Composable
+private fun AboutScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val versionName = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "Unknown"
+    }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("ABOUT ZENYX", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Launcher information and project status.", color = Muted, fontSize = 12.sp)
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("ZENYX", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Text("Android Minecraft launcher", color = Muted, fontSize = 12.sp)
+                DiagnosticRow("APP VERSION", versionName)
+                DiagnosticRow("ANDROID API", Build.VERSION.SDK_INT.toString())
+                DiagnosticRow("INTERFACE", "Landscape / Horizontal")
+                DiagnosticRow("ENGINE STATUS", "Not connected")
+            }
+        }
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("DEVELOPMENT STATUS", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("The launcher interface, device diagnostics, performance information and engine integration foundation are present.", color = Muted, fontSize = 11.sp)
+                Text("Minecraft Java installation, Microsoft sign-in and game launching are not connected yet. This preview does not include Minecraft game files.", color = Muted, fontSize = 11.sp)
+            }
+        }
+        Text("ZENYX is an independent project and is not affiliated with or endorsed by Mojang or Microsoft.", color = Muted, fontSize = 10.sp)
+    }
+}
 
 @Composable
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
