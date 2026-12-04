@@ -13,13 +13,28 @@ Keep the Jetpack Compose launcher independent from the Minecraft Java engine. UI
 - The dashboard must continue to show the engine as unavailable until a real adapter reports otherwise.
 - Unit tests cover the disconnected-engine behavior so future UI wiring cannot accidentally treat the placeholder as a working game engine.
 
+## Pinned upstream compatibility findings
+
+The two source releases previously selected for research have now been checked at their exact tags:
+
+| Project | Release tag | minSdk | Key native/build requirements |
+|---|---|---:|---|
+| FoldCraftLauncher | 1.3.4.9 | 26 | AGP 8.13.2, Kotlin 2.4.10, NDK 27.0.12077973, CMake, Java 17 |
+| ZalithLauncher | 141400 / 1.4.1.4 | 26 | Kotlin 2.0.21, NDK 25.2.9519653, ndk-build, Java 8 bytecode |
+
+ZENYX currently uses minSdk 24, AGP 8.7.3, Kotlin 2.0.21, Java 17, and has no engine NDK build configured. Neither upstream engine can be dropped into the current app unchanged.
+
+**Compatibility decision still required:** choose whether ZENYX will raise minSdk to 26 (Android 8.0) for engine support, or keep API 24 support with a separate unsupported-engine/fallback experience. Do not change minSdk until the product support decision and dependency review are complete.
+
 ## Planned adapter work
 
-1. Review the FoldCraftLauncher and ZalithLauncher source repositories, exact licenses, notices, dependency requirements, and Android compatibility.
-2. Select a compatible engine integration approach and preserve all required license notices.
-3. Implement an adapter for status, version installation, launch, and stop operations.
-4. Add runtime provisioning, profile directories, loader configuration, and progress reporting.
-5. Test installation, launch, shutdown, and failure recovery on physical Android devices.
+1. Finish the source, license, dependency, and native-binary inventory for the chosen pinned upstream revision.
+2. Select a GPL-compatible integration and distribution approach.
+3. Create a dedicated engine module instead of placing third-party engine code inside the Compose UI module.
+4. Plan ABI-specific native packaging, Java runtime provisioning, app-private game directories, and storage cleanup.
+5. Implement an adapter for status, version installation, launch, and stop operations.
+6. Add progress, cancellation, error reporting, and recovery behavior.
+7. Test installation, launch, and shutdown on physical devices for each supported ABI and Android API level.
 
 ## Safety and account requirements
 
@@ -28,6 +43,7 @@ Keep the Jetpack Compose launcher independent from the Minecraft Java engine. UI
 - Verify Minecraft ownership/entitlement before official Java launch.
 - Local profiles are not a substitute for paid ownership or official multiplayer authentication.
 - Do not bundle proprietary Minecraft game files or Java runtime binaries without appropriate rights.
+- Never reuse upstream projects' signing keys, credentials, branded assets, or private service configuration.
 
 ## Performance
 
