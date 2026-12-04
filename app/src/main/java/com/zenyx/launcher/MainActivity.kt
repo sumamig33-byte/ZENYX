@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -163,9 +164,12 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                         Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 9.sp, letterSpacing = 1.8.sp)
                     }
                     Surface(
-                        color = Panel,
-                        shape = CircleShape,
-                        modifier = Modifier.size(40.dp).clickable { scope.launch { drawerState.open() } }
+            color = Panel,
+            shape = CircleShape,
+            modifier = Modifier.size(40.dp).clickable { scope.launch { drawerState.open(,
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) } }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.Menu, contentDescription = "Open menu", tint = White)
@@ -226,7 +230,13 @@ private fun HomeScreen(
         Text("YOUR GAME, YOUR WAY.", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp)
         Text("Your Minecraft setup, all in one place.", color = Muted, fontSize = 13.sp)
 
-        Surface(color = Panel, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -265,7 +275,13 @@ private fun HomeScreen(
         }
 
         Text("YOUR LIBRARY", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
             Column(Modifier.padding(16.dp)) {
                 Text("No game profiles yet", color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(5.dp))
@@ -276,7 +292,13 @@ private fun HomeScreen(
             }
         }
 
-        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Cloud, contentDescription = null, tint = Purple)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -292,7 +314,13 @@ private fun HomeScreen(
 
 @Composable
 private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = modifier) {
+    Surface(
+            color = Panel,
+            shape = RoundedCornerShape(14.dp),
+            modifier = modifier,
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
         Column(Modifier.padding(12.dp)) {
             Text(value, color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(label, color = Muted, fontSize = 9.sp, letterSpacing = 0.8.sp)
@@ -302,7 +330,13 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
 
 @Composable
 private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = modifier.clickable(onClick = onClick)) {
+    Surface(
+            color = Panel,
+            shape = RoundedCornerShape(14.dp),
+            modifier = modifier.clickable(onClick = onClick),
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
         Column(Modifier.padding(vertical = 15.dp, horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null, tint = Purple, modifier = Modifier.size(22.dp))
             Spacer(Modifier.height(8.dp))
@@ -321,7 +355,13 @@ private fun FeatureScreen(
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(title.uppercase(), color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Text(description, color = Muted, fontSize = 13.sp)
-        Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border),
+            shadowElevation = 1.dp
+        ) {
             Column(Modifier.padding(18.dp)) {
                 Text("FOUNDATION SCREEN", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
