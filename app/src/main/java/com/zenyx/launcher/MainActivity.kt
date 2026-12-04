@@ -467,6 +467,14 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
     }
 }
 
+private data class PerformanceStats(
+    val totalRam: String,
+    val availableRam: String,
+    val appHeapUsed: String,
+    val appHeapLimit: String,
+    val lowMemory: Boolean
+)
+
 @Composable
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
