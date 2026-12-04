@@ -1,5 +1,6 @@
 package com.zenyx.launcher.engine
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +43,28 @@ class EngineCoordinatorTest {
     }
 
     @Test
+    fun installSuccessMovesCoordinatorToReady() = runBlocking {
+        val coordinator = EngineCoordinator(FakeGameEngine())
+
+        val snapshot = coordinator.install(InstallRequest("1.21.4", "default"))
+
+        assertEquals(EnginePhase.READY, snapshot.phase)
+        assertEquals("Engine operation completed.", snapshot.message)
+    }
+
+    @Test
+    fun pendingInstallKeepsInstallingPhaseAndMessage() = runBlocking {
+        val coordinator = EngineCoordinator(
+            FakeGameEngine(installResult = EngineResult.Pending("Downloading game files…"))
+        )
+
+        val snapshot = coordinator.install(InstallRequest("1.21.4", "default"))
+
+        assertEquals(EnginePhase.INSTALLING, snapshot.phase)
+        assertEquals("Downloading game files…", snapshot.message)
+    }
+
+    @Test
     fun launchRejectsMemoryBelowMinimumBeforeCallingEngine() = runBlocking {
         val engine = FakeGameEngine()
         val coordinator = EngineCoordinator(engine)
@@ -55,15 +78,65 @@ class EngineCoordinatorTest {
     @Test
     fun successfulLaunchMovesCoordinatorToRunning() = runBlocking {
         val coordinator = EngineCoordinator(FakeGameEngine())
-        
+
         val snapshot = coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
 
         assertEquals(EnginePhase.RUNNING, snapshot.phase)
         assertTrue(snapshot.message.contains("accepted"))
     }
-    
+
+    @Test
+    fun failedLaunchMovesCoordinatorToFailed() = runBlocking {
+        val coordinator = EngineCoordinator(
+            FakeGameEngine(launchResult = EngineResult.Failure("Runtime could not start."))
+        )
+
+        val snapshot = coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
+
+        assertEquals(EnginePhase.FAILED, snapshot.phase)
+        assertEquals("Runtime could not start.", snapshot.message)
+    }
+
+    @Test
+    fun stopSuccessMovesCoordinatorToReady() = runBlocking {
+        val coordinator = EngineCoordinator(FakeGameEngine())
+
+        val snapshot = coordinator.stop()
+
+        assertEquals(EnginePhase.READY, snapshot.phase)
+        assertEquals("Engine operation completed.", snapshot.message)
+    }
+
+    @Test
+    fun engineExceptionBecomesFailedSnapshot() = runBlocking {
+        val coordinator = EngineCoordinator(FakeGameEngine(launchError = IllegalStateException("Runtime crashed.")))
+
+        val snapshot = coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
+
+        assertEquals(EnginePhase.FAILED, snapshot.phase)
+        assertEquals("Runtime crashed.", snapshot.message)
+    }
+
+    @Test
+    fun cancellationIsPropagatedInsteadOfConvertedToFailure() = runBlocking {
+        val coordinator = EngineCoordinator(FakeGameEngine(launchError = CancellationException("Cancelled.")))
+
+        var cancellationPropagated = false
+        try {
+            coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
+        } catch (_: CancellationException) {
+            cancellationPropagated = true
+        }
+
+        assertTrue(cancellationPropagated)
+    }
+
     private class FakeGameEngine(
-        private val status: EngineStatus = EngineStatus(available = true)
+        private val status: EngineStatus = EngineStatus(available = true),
+        private val installResult: EngineResult = EngineResult.Success,
+        private val launchResult: EngineResult = EngineResult.Success,
+        private val stopResult: EngineResult = EngineResult.Success,
+        private val launchError: Exception? = null
     ) : GameEngine {
         override val engineId: String = "test-engine"
         var installCalled = false
@@ -73,14 +146,15 @@ class EngineCoordinatorTest {
 
         override suspend fun install(request: InstallRequest): EngineResult {
             installCalled = true
-            return EngineResult.Success
+            return installResult
         }
 
         override suspend fun launch(request: LaunchRequest): EngineResult {
             launchCalled = true
-            return EngineResult.Success
+            launchError?.let { throw it }
+            return launchResult
         }
 
-        override suspend fun stop(): EngineResult = EngineResult.Success
+        override suspend fun stop(): EngineResult = stopResult
     }
 }
