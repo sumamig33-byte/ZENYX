@@ -51,8 +51,10 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 
 ## Phase 6 — Quality, security, and release
 
-- [ ] Add unit, UI, and integration tests
-- [ ] Add automated build and release checks
+- [x] Add JVM unit tests for memory metrics and engine lifecycle behavior
+- [ ] Add UI and device integration tests
+- [x] Run JVM unit tests before every Android debug build in GitHub Actions
+- [ ] Add signed release and distribution checks
 - [ ] Verify downloaded files and publish signed releases
 - [ ] Test Android versions and supported CPU architectures
 - [ ] Benchmark low-memory devices, including 2 GB RAM devices
