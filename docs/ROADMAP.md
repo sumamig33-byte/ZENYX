@@ -10,15 +10,17 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [x] Secondary side navigation drawer
 - [x] GitHub Actions debug APK workflow
 - [x] Read-only device diagnostics and refreshable memory metrics screens
-- [ ] Verify the latest dashboard build on GitHub Actions
+- [x] Verify the latest application code build and unit tests on GitHub Actions
 - [ ] Install and smoke-test on physical Android devices
 
 ## Phase 2 — Architecture and game engine
 
-- [ ] Review FoldCraftLauncher and ZalithLauncher source, licenses, notices, and compatibility
+- [x] Compare pinned FoldCraftLauncher and ZalithLauncher releases and record SDK, toolchain, and ABI constraints
+- [ ] Complete source, dependency, notice, and license review for the selected engine
 - [x] Define the Kotlin engine integration contract and document the adapter boundary
 - [x] Add a serialized engine lifecycle coordinator with observable state
 - [x] Record the initial FoldCraftLauncher license and dependency review
+- [ ] Decide whether ZENYX minimum Android version should move from API 24 to API 26
 - [ ] Finalize app-module boundaries after the engine/license review
 - [ ] Integrate a compatible Minecraft Java launcher engine
 - [ ] Implement game file installation and Java runtime management
