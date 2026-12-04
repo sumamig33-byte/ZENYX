@@ -23,4 +23,21 @@ class MemoryMetricsTest {
     fun neverReturnsNegativeUsedHeap() {
         assertEquals(0L, MemoryMetrics.usedHeapBytes(32L, 64L))
     }
+
+    @Test
+    fun calculatesDeviceRamUsagePercent() {
+        assertEquals(75, MemoryMetrics.usagePercent(1024L, 256L))
+    }
+
+    @Test
+    fun clampsAvailableMemoryToValidRange() {
+        assertEquals(100, MemoryMetrics.usagePercent(1024L, -1L))
+        assertEquals(0, MemoryMetrics.usagePercent(1024L, 2048L))
+    }
+
+    @Test
+    fun returnsZeroPercentWhenTotalMemoryIsNotPositive() {
+        assertEquals(0, MemoryMetrics.usagePercent(0L, 0L))
+        assertEquals(0, MemoryMetrics.usagePercent(-1L, 0L))
+    }
 }
