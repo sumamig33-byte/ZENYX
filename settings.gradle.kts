@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ZENYX"
-include(":app")
+include(":app", ":engine-api")
