@@ -10,11 +10,8 @@ interface GameEngine {
     val engineId: String
 
     suspend fun getStatus(): EngineStatus
-
     suspend fun install(request: InstallRequest): EngineResult
-
     suspend fun launch(request: LaunchRequest): EngineResult
-
     suspend fun stop(): EngineResult
 }
 
@@ -50,3 +47,24 @@ sealed interface EngineResult {
     data class Pending(val message: String) : EngineResult
     data class Failure(val message: String, val cause: Throwable? = null) : EngineResult
 }
+
+/** UI-friendly lifecycle states emitted by [EngineCoordinator]. */
+enum class EnginePhase {
+    IDLE,
+    CHECKING,
+    UNAVAILABLE,
+    READY,
+    INSTALLING,
+    LAUNCHING,
+    RUNNING,
+    STOPPING,
+    FAILED
+}
+
+data class EngineSnapshot(
+    val phase: EnginePhase = EnginePhase.IDLE,
+    val engineId: String? = null,
+    val installedGameVersions: List<String> = emptyList(),
+    val activeProfileId: String? = null,
+    val message: String = "Minecraft Java engine is not connected."
+)
