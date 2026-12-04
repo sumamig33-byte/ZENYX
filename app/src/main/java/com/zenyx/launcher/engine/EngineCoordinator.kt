@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Serializes engine operations and exposes lifecycle state for Compose screens.
@@ -16,7 +15,7 @@ class EngineCoordinator(private val engine: GameEngine) {
     private val _state = MutableStateFlow(EngineSnapshot(engineId = engine.engineId))
     val state: StateFlow<EngineSnapshot> = _state.asStateFlow()
 
-    suspend fun refresh(): EngineSnapshot = operationLock.withLock {
+    suspend fun refresh(): EngineSnapshot = serialized {
         _state.value = _state.value.copy(
             phase = EnginePhase.CHECKING,
             engineId = engine.engineId,
@@ -45,9 +44,9 @@ class EngineCoordinator(private val engine: GameEngine) {
         _state.value
     }
 
-    suspend fun install(request: InstallRequest): EngineSnapshot = operationLock.withLock {
+    suspend fun install(request: InstallRequest): EngineSnapshot = serialized {
         if (request.minecraftVersion.isBlank() || request.profileId.isBlank()) {
-            return@withLock fail("A Minecraft version and profile are required.")
+            return@serialized fail("A Minecraft version and profile are required.")
         }
         _state.value = _state.value.copy(
             phase = EnginePhase.INSTALLING,
@@ -57,12 +56,12 @@ class EngineCoordinator(private val engine: GameEngine) {
         applyResult({ engine.install(request) }, EnginePhase.READY, EnginePhase.INSTALLING)
     }
 
-    suspend fun launch(request: LaunchRequest): EngineSnapshot = operationLock.withLock {
+    suspend fun launch(request: LaunchRequest): EngineSnapshot = serialized {
         if (request.profileId.isBlank()) {
-            return@withLock fail("Choose a game profile before launching.")
+            return@serialized fail("Choose a game profile before launching.")
         }
         if (request.memoryMegabytes != null && request.memoryMegabytes < 512) {
-            return@withLock fail("Memory allocation must be at least 512 MB.")
+            return@serialized fail("Memory allocation must be at least 512 MB.")
         }
         _state.value = _state.value.copy(
             phase = EnginePhase.LAUNCHING,
@@ -72,13 +71,22 @@ class EngineCoordinator(private val engine: GameEngine) {
         applyResult({ engine.launch(request) }, EnginePhase.RUNNING, EnginePhase.LAUNCHING)
     }
 
-    suspend fun stop(): EngineSnapshot = operationLock.withLock {
+    suspend fun stop(): EngineSnapshot = serialized {
         _state.value = _state.value.copy(
             phase = EnginePhase.STOPPING,
             engineId = engine.engineId,
             message = "Stopping Minecraft…"
         )
         applyResult({ engine.stop() }, EnginePhase.READY, EnginePhase.STOPPING)
+    }
+
+    private suspend fun <T> serialized(block: suspend () -> T): T {
+        operationLock.lock()
+        try {
+            return block()
+        } finally {
+            operationLock.unlock()
+        }
     }
 
     private suspend fun applyResult(
