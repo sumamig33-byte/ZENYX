@@ -1,6 +1,10 @@
 package com.zenyx.launcher
 
+import android.app.ActivityManager
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.StatFs
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -50,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -223,6 +228,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Downloads" -> FeatureScreen("Downloads", "Your download queue and progress will appear here.", onUnavailable, Modifier.padding(innerPadding))
                 "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
+                "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
                 else -> FeatureScreen(selectedTab, "This section is part of the ZENYX roadmap.", onUnavailable, Modifier.padding(innerPadding))
             }
         }
@@ -400,6 +406,67 @@ private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Mod
             Spacer(Modifier.height(8.dp))
             Text(label, color = White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+@Composable
+private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val deviceStats = remember(context) {
+        val activityManager = context.getSystemService(ComponentActivity.ACTIVITY_SERVICE) as ActivityManager
+        val memoryInfo = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
+        val storage = StatFs(Environment.getDataDirectory().path)
+        val gib = 1024.0 * 1024.0 * 1024.0
+        DeviceDiagnostics(
+            androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            supportedAbis = Build.SUPPORTED_ABIS.joinToString(),
+            totalRam = "${"%.1f".format(memoryInfo.totalMem / gib)} GB",
+            availableRam = "${"%.1f".format(memoryInfo.availMem / gib)} GB",
+            freeStorage = "${"%.1f".format(storage.availableBytes / gib)} GB"
+        )
+    }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("DEVICE DIAGNOSTICS", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Read-only device information to help assess launcher compatibility.", color = Muted, fontSize = 12.sp)
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                DiagnosticRow("ANDROID VERSION", deviceStats.androidVersion)
+                DiagnosticRow("SUPPORTED CPU ABIs", deviceStats.supportedAbis)
+                DiagnosticRow("TOTAL RAM", deviceStats.totalRam)
+                DiagnosticRow("AVAILABLE RAM", deviceStats.availableRam)
+                DiagnosticRow("FREE INTERNAL STORAGE", deviceStats.freeStorage)
+            }
+        }
+        Text(
+            "These values describe the device at the time this screen was opened. Available memory and storage can change while apps are running.",
+            color = Muted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+private data class DeviceDiagnostics(
+    val androidVersion: String,
+    val supportedAbis: String,
+    val totalRam: String,
+    val availableRam: String,
+    val freeStorage: String
+)
+
+@Composable
+private fun DiagnosticRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(value, color = White, fontSize = 13.sp)
     }
 }
 
