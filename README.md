@@ -9,7 +9,10 @@
 - Bottom navigation for Home, Versions, Downloads, Mods, and Settings
 - Side navigation for secondary launcher sections
 - Initial navigation and feature-status screens
-- GitHub Actions debug APK workflow
+- Read-only device diagnostics and refreshable memory metrics
+- Engine integration contract with a safe disconnected-engine state
+- Unit tests for memory calculations and engine lifecycle behavior
+- GitHub Actions workflow that runs unit tests before building the debug APK
 
 The current dashboard is a UI foundation. It does **not** yet launch Minecraft, authenticate Microsoft accounts, download game content, or provide cloud services.
 
@@ -25,7 +28,7 @@ The current dashboard is a UI foundation. It does **not** yet launch Minecraft, 
 
 ## Build
 
-The GitHub Actions workflow builds a debug APK on pushes to `main` and on manual dispatch.
+The GitHub Actions workflow runs JVM unit tests and builds a debug APK on pushes to `main` and on manual dispatch.
 
 Open **Actions → Android Debug Build**, then download the `zenyx-debug-apk` artifact from a successful run. Extract the ZIP and install the contained `app-debug.apk`; the artifact ZIP itself is not an APK.
 
