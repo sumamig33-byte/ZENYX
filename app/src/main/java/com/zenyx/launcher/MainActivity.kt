@@ -230,6 +230,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
                 "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
+                "Performance Center" -> PerformanceCenterScreen(Modifier.padding(innerPadding))
                 else -> FeatureScreen(selectedTab, "This section is part of the ZENYX roadmap.", onUnavailable, Modifier.padding(innerPadding))
             }
         }
@@ -409,6 +410,71 @@ private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Mod
         }
     }
 }
+
+@Composable
+private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var refreshKey by remember { mutableStateOf(0) }
+    val stats = remember(context, refreshKey) {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val systemMemory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        val runtime = Runtime.getRuntime()
+        val mib = 1024.0 * 1024.0
+        val appUsed = runtime.totalMemory() - runtime.freeMemory()
+        PerformanceStats(
+            totalRam = "%.0f MB".format(systemMemory.totalMem / mib),
+            availableRam = "%.0f MB".format(systemMemory.availMem / mib),
+            appHeapUsed = "%.0f MB".format(appUsed / mib),
+            appHeapLimit = "%.0f MB".format(runtime.maxMemory() / mib),
+            lowMemory = systemMemory.lowMemory
+        )
+    }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("PERFORMANCE CENTER", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Live memory information for this device and the ZENYX app.", color = Muted, fontSize = 12.sp)
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                DiagnosticRow("DEVICE TOTAL RAM", stats.totalRam)
+                DiagnosticRow("DEVICE AVAILABLE RAM", stats.availableRam)
+                DiagnosticRow("ZENYX APP HEAP IN USE", stats.appHeapUsed)
+                DiagnosticRow("ZENYX APP HEAP LIMIT", stats.appHeapLimit)
+                DiagnosticRow("ANDROID LOW-MEMORY SIGNAL", if (stats.lowMemory) "ACTIVE" else "NOT ACTIVE")
+                Surface(
+                    color = PanelRaised,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { refreshKey++ },
+                    border = BorderStroke(1.dp, Silver)
+                ) {
+                    Box(Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                        Text("REFRESH MEMORY DATA", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Text(
+            "This screen only reports memory values. It does not overclock the device, clear other apps, or guarantee a particular Minecraft FPS. Actual game performance depends on the device, graphics driver, renderer, game version and settings.",
+            color = Muted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+private data class PerformanceStats(
+    val totalRam: String,
+    val availableRam: String,
+    val appHeapUsed: String,
+    val appHeapLimit: String,
+    val lowMemory: Boolean
+)
 
 @Composable
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
