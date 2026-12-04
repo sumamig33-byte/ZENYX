@@ -10,4 +10,12 @@ internal object MemoryMetrics {
 
     fun usedHeapBytes(totalBytes: Long, freeBytes: Long): Long =
         (totalBytes - freeBytes).coerceAtLeast(0L)
+
+    fun usagePercent(totalBytes: Long, availableBytes: Long): Int {
+        if (totalBytes <= 0L) return 0
+        val available = availableBytes.coerceIn(0L, totalBytes)
+        return (((totalBytes - available).toDouble() / totalBytes.toDouble()) * 100.0)
+            .roundToInt()
+            .coerceIn(0, 100)
+    }
 }
