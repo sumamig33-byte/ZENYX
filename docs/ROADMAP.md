@@ -9,6 +9,7 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [x] Bottom navigation: Home, Versions, Downloads, Mods, Settings
 - [x] Secondary side navigation drawer
 - [x] GitHub Actions debug APK workflow
+- [x] Read-only device diagnostics and refreshable memory metrics screens
 - [ ] Verify the latest dashboard build on GitHub Actions
 - [ ] Install and smoke-test on physical Android devices
 
