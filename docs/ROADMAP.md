@@ -16,6 +16,8 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 
 - [ ] Review FoldCraftLauncher and ZalithLauncher source, licenses, notices, and compatibility
 - [x] Define the Kotlin engine integration contract and document the adapter boundary
+- [x] Add a serialized engine lifecycle coordinator with observable state
+- [x] Record the initial FoldCraftLauncher license and dependency review
 - [ ] Finalize app-module boundaries after the engine/license review
 - [ ] Integrate a compatible Minecraft Java launcher engine
 - [ ] Implement game file installation and Java runtime management
