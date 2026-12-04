@@ -15,7 +15,8 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 ## Phase 2 — Architecture and game engine
 
 - [ ] Review FoldCraftLauncher and ZalithLauncher source, licenses, notices, and compatibility
-- [ ] Define clean engine integration boundaries and app modules
+- [x] Define the Kotlin engine integration contract and document the adapter boundary
+- [ ] Finalize app-module boundaries after the engine/license review
 - [ ] Integrate a compatible Minecraft Java launcher engine
 - [ ] Implement game file installation and Java runtime management
 - [ ] Implement versioned profiles, loaders, game directories, and launch configuration
