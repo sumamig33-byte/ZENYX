@@ -19,9 +19,11 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [ ] Complete source, dependency, notice, and license review for the selected engine
 - [x] Define the Kotlin engine integration contract and document the adapter boundary
 - [x] Add a serialized engine lifecycle coordinator with observable state
+- [x] Extract the engine contract, coordinator, and safe fallback into a dedicated Android library module
+- [x] Move engine lifecycle unit tests into the dedicated module
 - [x] Record the initial FoldCraftLauncher license and dependency review
 - [ ] Decide whether ZENYX minimum Android version should move from API 24 to API 26
-- [ ] Finalize app-module boundaries after the engine/license review
+- [x] Separate app UI module from the engine API module
 - [ ] Integrate a compatible Minecraft Java launcher engine
 - [ ] Implement game file installation and Java runtime management
 - [ ] Implement versioned profiles, loaders, game directories, and launch configuration
