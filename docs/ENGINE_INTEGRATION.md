@@ -2,16 +2,17 @@
 
 ## Purpose
 
-Keep the Jetpack Compose launcher independent from the Minecraft Java engine. UI screens call a small Kotlin contract in `com.zenyx.launcher.engine`; a reviewed engine adapter will implement that contract later.
+Keep the Jetpack Compose launcher independent from the Minecraft Java engine. The app consumes a small Kotlin contract in the separate `:engine-api` Android library module. A reviewed engine adapter will implement that contract later.
 
 ## Current status
 
-- The `GameEngine` interface is an integration boundary only.
+- The `:engine-api` module owns the `GameEngine` contract, request/result models, lifecycle coordinator, and safe unavailable-engine implementation.
+- The app depends on `:engine-api`; engine lifecycle tests run inside that module.
 - `UnavailableGameEngine` is the safe default: it reports unavailable and rejects install/launch/stop rather than simulating success.
 - There is no real Minecraft engine adapter connected yet.
 - ZENYX does not currently download game files, install Java runtimes, authenticate Microsoft accounts, or launch Minecraft.
 - The dashboard must continue to show the engine as unavailable until a real adapter reports otherwise.
-- Unit tests cover the disconnected-engine behavior so future UI wiring cannot accidentally treat the placeholder as a working game engine.
+- The module is deliberately independent of the Compose UI and currently uses only Kotlin, coroutines, and Android library packaging.
 
 ## Pinned upstream compatibility findings
 
@@ -30,11 +31,11 @@ ZENYX currently uses minSdk 24, AGP 8.7.3, Kotlin 2.0.21, Java 17, and has no en
 
 1. Finish the source, license, dependency, and native-binary inventory for the chosen pinned upstream revision.
 2. Select a GPL-compatible integration and distribution approach.
-3. Create a dedicated engine module instead of placing third-party engine code inside the Compose UI module.
+3. Add a separately reviewed adapter module that implements the `:engine-api` contract.
 4. Plan ABI-specific native packaging, Java runtime provisioning, app-private game directories, and storage cleanup.
-5. Implement an adapter for status, version installation, launch, and stop operations.
+5. Implement status, version installation, launch, and stop operations.
 6. Add progress, cancellation, error reporting, and recovery behavior.
-7. Test installation, launch, and shutdown on physical devices for each supported ABI and Android API level.
+7. Test installation, launch, and shutdown on physical Android devices for each supported ABI and Android API level.
 
 ## Safety and account requirements
 
