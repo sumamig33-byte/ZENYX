@@ -58,13 +58,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val Background = Color(0xFF101114)
-private val Panel = Color(0xFF191B20)
-private val PanelRaised = Color(0xFF23262C)
-private val Purple = Color(0xFFC2C5CC)
-private val Muted = Color(0xFFA1A3AA)
-private val White = Color(0xFFF1F1EF)
-private val Border = Color(0xFF303238)
+private val Background = Color(0xFF1B1C20)
+private val Panel = Color(0xFF292B30)
+private val PanelRaised = Color(0xFF33363C)
+private val Accent = Color(0xFFF5F5F5)
+private val Muted = Color(0xFFB3B5BB)
+private val White = Color(0xFFF2F2F2)
+private val Silver = Color(0xFFC7C9CE)
+private val Border = Color(0xFF41444B)
 
 private data class Destination(val label: String, val icon: ImageVector)
 
@@ -129,8 +130,8 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                         },
                         modifier = Modifier.padding(horizontal = 10.dp),
                         colors = androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Purple.copy(alpha = 0.16f),
-                            selectedTextColor = Purple,
+                            selectedContainerColor = Color(0xFF383B42),
+                            selectedTextColor = Accent,
                             unselectedTextColor = Muted
                         )
                     )
@@ -184,9 +185,9 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                             icon = { Icon(destination.icon, contentDescription = destination.label) },
                             label = { Text(destination.label, fontSize = 10.sp) },
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = Purple,
+                                selectedIconColor = Accent,
                                 selectedTextColor = Purple,
-                                indicatorColor = Purple.copy(alpha = 0.14f),
+                                indicatorColor = Color(0xFF383B42),
                                 unselectedIconColor = Muted,
                                 unselectedTextColor = Muted
                             )
@@ -229,22 +230,23 @@ private fun HomeScreen(
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("JAVA EDITION", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                        Text("JAVA EDITION", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
                         Spacer(Modifier.height(5.dp))
                         Text("Ready for your next world?", color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         Text("Game engine integration is in progress.", color = Muted, fontSize = 11.sp)
                     }
                     Box(Modifier.size(44.dp).background(PanelRaised, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Purple, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp))
                     }
                 }
                 Spacer(Modifier.height(18.dp))
                 Box(
-                    Modifier.fillMaxWidth().background(Purple, RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().background(PanelRaised, RoundedCornerShape(12.dp))
+                        .border(1.dp, Silver, RoundedCornerShape(12.dp))
                         .clickable { onUnavailable("Java game launch") }.padding(vertical = 15.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("PLAY  ·  ENGINE INTEGRATION PENDING", color = Background, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                    Text("PLAY  ·  ENGINE INTEGRATION PENDING", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
                 }
             }
         }
