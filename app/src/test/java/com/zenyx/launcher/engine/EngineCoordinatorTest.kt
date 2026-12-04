@@ -131,18 +131,58 @@ class EngineCoordinatorTest {
         assertTrue(cancellationPropagated)
     }
 
+    @Test
+    fun refreshExceptionBecomesFailedSnapshot() = runBlocking {
+        val coordinator = EngineCoordinator(
+            FakeGameEngine(statusError = IllegalStateException("Status check failed."))
+        )
+
+        val snapshot = coordinator.refresh()
+
+        assertEquals(EnginePhase.FAILED, snapshot.phase)
+        assertEquals("Status check failed.", snapshot.message)
+    }
+
+    @Test
+    fun installFailureIsReportedWithoutMarkingReady() = runBlocking {
+        val coordinator = EngineCoordinator(
+            FakeGameEngine(installResult = EngineResult.Failure("Download verification failed."))
+        )
+
+        val snapshot = coordinator.install(InstallRequest("1.21.4", "default"))
+
+        assertEquals(EnginePhase.FAILED, snapshot.phase)
+        assertEquals("Download verification failed.", snapshot.message)
+    }
+
+    @Test
+    fun stopFailureIsReportedWithoutMarkingReady() = runBlocking {
+        val coordinator = EngineCoordinator(
+            FakeGameEngine(stopResult = EngineResult.Failure("Could not stop the game process."))
+        )
+
+        val snapshot = coordinator.stop()
+
+        assertEquals(EnginePhase.FAILED, snapshot.phase)
+        assertEquals("Could not stop the game process.", snapshot.message)
+    }
+
     private class FakeGameEngine(
         private val status: EngineStatus = EngineStatus(available = true),
         private val installResult: EngineResult = EngineResult.Success,
         private val launchResult: EngineResult = EngineResult.Success,
         private val stopResult: EngineResult = EngineResult.Success,
-        private val launchError: Exception? = null
+        private val launchError: Exception? = null,
+        private val statusError: Exception? = null
     ) : GameEngine {
         override val engineId: String = "test-engine"
         var installCalled = false
         var launchCalled = false
 
-        override suspend fun getStatus(): EngineStatus = status
+        override suspend fun getStatus(): EngineStatus {
+            statusError?.let { throw it }
+            return status
+        }
 
         override suspend fun install(request: InstallRequest): EngineResult {
             installCalled = true
