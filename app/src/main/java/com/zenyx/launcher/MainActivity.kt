@@ -1,6 +1,7 @@
 package com.zenyx.launcher
 
 import android.app.ActivityManager
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -413,7 +414,7 @@ private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Mod
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val deviceStats = remember(context) {
-        val activityManager = context.getSystemService(ComponentActivity.ACTIVITY_SERVICE) as ActivityManager
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
         val storage = StatFs(Environment.getDataDirectory().path)
         val gib = 1024.0 * 1024.0 * 1024.0
