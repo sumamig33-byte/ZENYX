@@ -154,7 +154,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .background(Purple, RoundedCornerShape(12.dp)),
+                            .background(Accent, RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("Z", color = Background, fontSize = 25.sp, fontWeight = FontWeight.Black)
@@ -164,12 +164,11 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                         Text("MINECRAFT LAUNCHER", color = Muted, fontSize = 9.sp, letterSpacing = 1.8.sp)
                     }
                     Surface(
-            color = Panel,
-            shape = CircleShape,
-            modifier = Modifier.size(40.dp).clickable { scope.launch { drawerState.open(,
-            border = BorderStroke(1.dp, Border),
-            shadowElevation = 1.dp
-        ) } }
+                        color = Panel,
+                        shape = CircleShape,
+                        modifier = Modifier.size(40.dp).clickable { scope.launch { drawerState.open() } },
+                        border = BorderStroke(1.dp, Border),
+                        shadowElevation = 1.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.Menu, contentDescription = "Open menu", tint = White)
@@ -190,7 +189,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                             label = { Text(destination.label, fontSize = 10.sp) },
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                                 selectedIconColor = Accent,
-                                selectedTextColor = Purple,
+                                selectedTextColor = Accent,
                                 indicatorColor = Color(0xFF383B42),
                                 unselectedIconColor = Muted,
                                 unselectedTextColor = Muted
@@ -287,7 +286,7 @@ private fun HomeScreen(
                 Spacer(Modifier.height(5.dp))
                 Text("Installed versions and profiles will appear here when the Java engine is connected.", color = Muted, fontSize = 11.sp)
                 Spacer(Modifier.height(12.dp))
-                Text("OPEN VERSION MANAGER  →", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                Text("OPEN VERSION MANAGER  →", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onNavigate("Versions") })
             }
         }
@@ -300,7 +299,7 @@ private fun HomeScreen(
             shadowElevation = 1.dp
         ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Cloud, contentDescription = null, tint = Purple)
+                Icon(Icons.Default.Cloud, contentDescription = null, tint = Accent)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text("ZENYX CLOUD", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text("Account and sync services are not connected yet.", color = Muted, fontSize = 10.sp)
@@ -338,7 +337,7 @@ private fun QuickCard(label: String, icon: ImageVector, modifier: Modifier = Mod
             shadowElevation = 1.dp
         ) {
         Column(Modifier.padding(vertical = 15.dp, horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, tint = Purple, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(22.dp))
             Spacer(Modifier.height(8.dp))
             Text(label, color = White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -363,11 +362,11 @@ private fun FeatureScreen(
             shadowElevation = 1.dp
         ) {
             Column(Modifier.padding(18.dp)) {
-                Text("FOUNDATION SCREEN", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("FOUNDATION SCREEN", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 Spacer(Modifier.height(8.dp))
                 Text("This section has navigation in place. Its game and cloud services still need implementation.", color = White, fontSize = 13.sp)
                 Spacer(Modifier.height(14.dp))
-                Text("VIEW DEVELOPMENT STATUS  →", color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                Text("VIEW DEVELOPMENT STATUS  →", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onUnavailable(title) })
             }
         }
