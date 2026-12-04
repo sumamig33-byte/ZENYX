@@ -446,6 +446,7 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 DiagnosticRow("DEVICE TOTAL RAM", stats.totalRam)
                 DiagnosticRow("DEVICE AVAILABLE RAM", stats.availableRam)
+                DiagnosticRow("DEVICE RAM IN USE", stats.ramUsagePercent)
                 DiagnosticRow("ZENYX APP HEAP IN USE", stats.appHeapUsed)
                 DiagnosticRow("ZENYX APP HEAP LIMIT", stats.appHeapLimit)
                 DiagnosticRow("ANDROID LOW-MEMORY SIGNAL", if (stats.lowMemory) "ACTIVE" else "NOT ACTIVE")
@@ -527,7 +528,8 @@ private fun AboutScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val deviceStats = remember(context) {
+    var refreshKey by remember { mutableStateOf(0) }
+    val deviceStats = remember(context, refreshKey) {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
         val storage = StatFs(Environment.getDataDirectory().path)
@@ -559,10 +561,20 @@ private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
                 DiagnosticRow("TOTAL RAM", deviceStats.totalRam)
                 DiagnosticRow("AVAILABLE RAM", deviceStats.availableRam)
                 DiagnosticRow("FREE INTERNAL STORAGE", deviceStats.freeStorage)
+                Surface(
+                    color = PanelRaised,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { refreshKey++ },
+                    border = BorderStroke(1.dp, Silver)
+                ) {
+                    Box(Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                        Text("REFRESH DEVICE DATA", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
         Text(
-            "These values describe the device at the time this screen was opened. Available memory and storage can change while apps are running.",
+            "These values describe the device at the time this screen was last refreshed. Available memory and storage can change while apps are running.",
             color = Muted,
             fontSize = 11.sp
         )
