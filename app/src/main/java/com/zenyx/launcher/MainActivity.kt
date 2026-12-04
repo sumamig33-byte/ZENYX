@@ -424,6 +424,7 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
         PerformanceStats(
             totalRam = MemoryMetrics.formatMegabytes(systemMemory.totalMem),
             availableRam = MemoryMetrics.formatMegabytes(systemMemory.availMem),
+            ramUsagePercent = "${MemoryMetrics.usagePercent(systemMemory.totalMem, systemMemory.availMem)}%",
             appHeapUsed = MemoryMetrics.formatMegabytes(appUsed),
             appHeapLimit = MemoryMetrics.formatMegabytes(runtime.maxMemory()),
             lowMemory = systemMemory.lowMemory
@@ -471,6 +472,7 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
 private data class PerformanceStats(
     val totalRam: String,
     val availableRam: String,
+    val ramUsagePercent: String,
     val appHeapUsed: String,
     val appHeapLimit: String,
     val lowMemory: Boolean
