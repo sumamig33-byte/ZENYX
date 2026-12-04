@@ -7,9 +7,11 @@ Keep the Jetpack Compose launcher independent from the Minecraft Java engine. UI
 ## Current status
 
 - The `GameEngine` interface is an integration boundary only.
-- There is no engine adapter connected yet.
+- `UnavailableGameEngine` is the safe default: it reports unavailable and rejects install/launch/stop rather than simulating success.
+- There is no real Minecraft engine adapter connected yet.
 - ZENYX does not currently download game files, install Java runtimes, authenticate Microsoft accounts, or launch Minecraft.
 - The dashboard must continue to show the engine as unavailable until a real adapter reports otherwise.
+- Unit tests cover the disconnected-engine behavior so future UI wiring cannot accidentally treat the placeholder as a working game engine.
 
 ## Planned adapter work
 
