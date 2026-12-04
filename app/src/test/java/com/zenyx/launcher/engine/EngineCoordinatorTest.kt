@@ -50,6 +50,7 @@ class EngineCoordinatorTest {
 
         assertEquals(EnginePhase.READY, snapshot.phase)
         assertEquals("Engine operation completed.", snapshot.message)
+        assertEquals(listOf("1.21.4"), snapshot.installedGameVersions)
     }
 
     @Test
@@ -82,6 +83,7 @@ class EngineCoordinatorTest {
         val snapshot = coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
 
         assertEquals(EnginePhase.RUNNING, snapshot.phase)
+        assertEquals("default", snapshot.activeProfileId)
         assertTrue(snapshot.message.contains("accepted"))
     }
 
@@ -98,12 +100,15 @@ class EngineCoordinatorTest {
     }
 
     @Test
-    fun stopSuccessMovesCoordinatorToReady() = runBlocking {
+    fun stopSuccessMovesCoordinatorToReadyAndClearsActiveProfile() = runBlocking {
         val coordinator = EngineCoordinator(FakeGameEngine())
+        val launched = coordinator.launch(LaunchRequest("default", memoryMegabytes = 1024))
+        assertEquals("default", launched.activeProfileId)
 
         val snapshot = coordinator.stop()
 
         assertEquals(EnginePhase.READY, snapshot.phase)
+        assertEquals(null, snapshot.activeProfileId)
         assertEquals("Engine operation completed.", snapshot.message)
     }
 
