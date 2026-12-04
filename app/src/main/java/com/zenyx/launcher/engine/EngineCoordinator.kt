@@ -53,7 +53,13 @@ class EngineCoordinator(private val engine: GameEngine) {
             engineId = engine.engineId,
             message = "Preparing ${request.minecraftVersion}…"
         )
-        applyResult({ engine.install(request) }, EnginePhase.READY, EnginePhase.INSTALLING)
+        val result = applyResult({ engine.install(request) }, EnginePhase.READY, EnginePhase.INSTALLING)
+        if (result.phase == EnginePhase.READY) {
+            _state.value = result.copy(
+                installedGameVersions = (result.installedGameVersions + request.minecraftVersion).distinct()
+            )
+        }
+        _state.value
     }
 
     suspend fun launch(request: LaunchRequest): EngineSnapshot = serialized {
@@ -68,7 +74,11 @@ class EngineCoordinator(private val engine: GameEngine) {
             engineId = engine.engineId,
             message = "Starting Minecraft…"
         )
-        applyResult({ engine.launch(request) }, EnginePhase.RUNNING, EnginePhase.LAUNCHING)
+        val result = applyResult({ engine.launch(request) }, EnginePhase.RUNNING, EnginePhase.LAUNCHING)
+        if (result.phase == EnginePhase.RUNNING) {
+            _state.value = result.copy(activeProfileId = request.profileId)
+        }
+        _state.value
     }
 
     suspend fun stop(): EngineSnapshot = serialized {
@@ -77,7 +87,11 @@ class EngineCoordinator(private val engine: GameEngine) {
             engineId = engine.engineId,
             message = "Stopping Minecraft…"
         )
-        applyResult({ engine.stop() }, EnginePhase.READY, EnginePhase.STOPPING)
+        val result = applyResult({ engine.stop() }, EnginePhase.READY, EnginePhase.STOPPING)
+        if (result.phase == EnginePhase.READY) {
+            _state.value = result.copy(activeProfileId = null)
+        }
+        _state.value
     }
 
     private suspend fun <T> serialized(block: suspend () -> T): T {
