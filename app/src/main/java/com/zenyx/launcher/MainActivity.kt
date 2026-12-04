@@ -419,13 +419,12 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val systemMemory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         val runtime = Runtime.getRuntime()
-        val mib = 1024.0 * 1024.0
-        val appUsed = runtime.totalMemory() - runtime.freeMemory()
+        val appUsed = MemoryMetrics.usedHeapBytes(runtime.totalMemory(), runtime.freeMemory())
         PerformanceStats(
-            totalRam = "%.0f MB".format(systemMemory.totalMem / mib),
-            availableRam = "%.0f MB".format(systemMemory.availMem / mib),
-            appHeapUsed = "%.0f MB".format(appUsed / mib),
-            appHeapLimit = "%.0f MB".format(runtime.maxMemory() / mib),
+            totalRam = MemoryMetrics.formatMegabytes(systemMemory.totalMem),
+            availableRam = MemoryMetrics.formatMegabytes(systemMemory.availMem),
+            appHeapUsed = MemoryMetrics.formatMegabytes(appUsed),
+            appHeapLimit = MemoryMetrics.formatMegabytes(runtime.maxMemory()),
             lowMemory = systemMemory.lowMemory
         )
     }
@@ -467,14 +466,6 @@ private fun PerformanceCenterScreen(modifier: Modifier = Modifier) {
         )
     }
 }
-
-private data class PerformanceStats(
-    val totalRam: String,
-    val availableRam: String,
-    val appHeapUsed: String,
-    val appHeapLimit: String,
-    val lowMemory: Boolean
-)
 
 @Composable
 private fun DiagnosticsScreen(modifier: Modifier = Modifier) {
