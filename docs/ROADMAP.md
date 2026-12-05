@@ -27,7 +27,8 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [x] Separate app UI module from the engine API module
 - [ ] Integrate a compatible Minecraft Java launcher engine
 - [ ] Implement game file installation and Java runtime management
-- [ ] Implement versioned profiles, loaders, game directories, and launch configuration
+- [x] Load recent release and snapshot version IDs from Mojang's official version manifest
+- [ ] Implement versioned game directories, loader installation, and launch configuration
 - [ ] Test real game launch and shutdown on supported devices
 
 ## Phase 3 — Accounts and Bedrock handoff
