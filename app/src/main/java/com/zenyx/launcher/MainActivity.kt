@@ -1111,6 +1111,7 @@ private fun OptionDropdown(
     }
 }
 
+@Composable
 private fun FeatureScreen(
     title: String,
     description: String,
