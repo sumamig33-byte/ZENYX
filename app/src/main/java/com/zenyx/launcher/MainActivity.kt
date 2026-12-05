@@ -1181,6 +1181,7 @@ private suspend fun fetchMinecraftVersionOptions(): List<String> = withContext(D
     }
 }
 
+@Composable
 private fun FeatureScreen(
     title: String,
     description: String,
