@@ -953,7 +953,6 @@ private fun DiagnosticRow(label: String, value: String) {
     }
 }
 
-@Composable
 private data class VersionProfile(val name: String, val version: String, val loader: String)
 
 private fun loadVersionProfiles(context: Context): List<VersionProfile> {
