@@ -229,6 +229,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Downloads" -> FeatureScreen("Downloads", "Your download queue and progress will appear here.", onUnavailable, Modifier.padding(innerPadding))
                 "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
+                "Accounts" -> AccountsScreen(onUnavailable, Modifier.padding(innerPadding))
                 "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
                 "Performance Center" -> PerformanceCenterScreen(Modifier.padding(innerPadding))
                 "About" -> AboutScreen(Modifier.padding(innerPadding))
@@ -478,6 +479,80 @@ private data class PerformanceStats(
     val appHeapLimit: String,
     val lowMemory: Boolean
 )
+
+
+@Composable
+private fun AccountsScreen(
+    onUnavailable: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("ACCOUNTS", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Choose how you want to identify your launcher profile.", color = Muted, fontSize = 12.sp)
+
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("MICROSOFT ACCOUNT", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("Official Java Edition account", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Secure Microsoft sign-in is planned. ZENYX will use the supported sign-in flow and will never ask you to type your Microsoft password into the launcher.",
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+                Surface(
+                    color = PanelRaised,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { onUnavailable("Microsoft sign-in") },
+                    border = BorderStroke(1.dp, Silver)
+                ) {
+                    Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
+                        Text("MICROSOFT SIGN-IN · NOT CONNECTED", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("LOCAL PROFILE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("Continue without signing in", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "A local profile can identify a launcher setup, but it does not prove Minecraft ownership or provide official multiplayer authentication.",
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+                Surface(
+                    color = PanelRaised,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { onUnavailable("Local profile creation") },
+                    border = BorderStroke(1.dp, Silver)
+                ) {
+                    Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
+                        Text("CONTINUE AS LOCAL · NOT CONNECTED", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Text(
+            "Account services are not active in this preview. No credentials or account tokens are collected.",
+            color = Muted,
+            fontSize = 11.sp
+        )
+    }
+}
 
 @Composable
 private fun AboutScreen(modifier: Modifier = Modifier) {
