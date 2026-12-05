@@ -237,6 +237,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
                 "Accounts" -> AccountsScreen(onUnavailable, Modifier.padding(innerPadding))
                 "Pocket Edition" -> PocketEditionScreen(Modifier.padding(innerPadding))
+                "Servers" -> ServersScreen(Modifier.padding(innerPadding))
                 "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
                 "Performance Center" -> PerformanceCenterScreen(Modifier.padding(innerPadding))
                 "About" -> AboutScreen(Modifier.padding(innerPadding))
@@ -615,6 +616,159 @@ private fun AccountsScreen(
         }
         Text(
             "A local profile does not prove Minecraft ownership or provide official multiplayer authentication. Microsoft sign-in is not connected in this preview.",
+            color = Muted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+private data class ServerBookmark(val host: String, val port: Int)
+
+private fun loadServerBookmarks(context: Context): List<ServerBookmark> {
+    val raw = context.getSharedPreferences("zenyx_servers", Context.MODE_PRIVATE)
+        .getString("bookmarks", "[]") ?: "[]"
+    return runCatching {
+        val json = org.json.JSONArray(raw)
+        List(json.length()) { index ->
+            val item = json.getJSONObject(index)
+            ServerBookmark(item.getString("host"), item.getInt("port"))
+        }
+    }.getOrDefault(emptyList())
+}
+
+private fun saveServerBookmarks(context: Context, bookmarks: List<ServerBookmark>) {
+    val json = org.json.JSONArray()
+    bookmarks.forEach { bookmark ->
+        json.put(
+            org.json.JSONObject()
+                .put("host", bookmark.host)
+                .put("port", bookmark.port)
+        )
+    }
+    context.getSharedPreferences("zenyx_servers", Context.MODE_PRIVATE)
+        .edit()
+        .putString("bookmarks", json.toString())
+        .apply()
+}
+
+@Composable
+private fun ServersScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var bookmarks by remember(context) { mutableStateOf(loadServerBookmarks(context)) }
+    var hostInput by remember { mutableStateOf("") }
+    var portInput by remember { mutableStateOf("25565") }
+    var validationMessage by remember { mutableStateOf("") }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("SERVER BOOKMARKS", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Save Minecraft server addresses on this device.", color = Muted, fontSize = 12.sp)
+
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("ADD SERVER", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                OutlinedTextField(
+                    value = hostInput,
+                    onValueChange = { hostInput = it.take(253); validationMessage = "" },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Server address") },
+                    placeholder = { Text("play.example.net") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        keyboardType = KeyboardType.Uri
+                    )
+                )
+                OutlinedTextField(
+                    value = portInput,
+                    onValueChange = { portInput = it.filter(Char::isDigit).take(5); validationMessage = "" },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Port") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+                if (validationMessage.isNotBlank()) {
+                    Text(validationMessage, color = Color(0xFFFFB4AB), fontSize = 11.sp)
+                } else {
+                    Text("Default Java server port: 25565", color = Muted, fontSize = 10.sp)
+                }
+                Button(
+                    onClick = {
+                        val host = ServerBookmarkRules.normalizedHost(hostInput)
+                        val port = portInput.toIntOrNull()
+                        when {
+                            !ServerBookmarkRules.isValidHost(hostInput) ->
+                                validationMessage = "Enter a valid hostname or IPv4 address."
+                            !ServerBookmarkRules.isValidPort(portInput) ->
+                                validationMessage = "Port must be between 1 and 65535."
+                            bookmarks.any { it.host == host && it.port == port } ->
+                                validationMessage = "This server is already saved."
+                            else -> {
+                                bookmarks = bookmarks + ServerBookmark(host, port!!)
+                                saveServerBookmarks(context, bookmarks)
+                                hostInput = ""
+                                portInput = "25565"
+                                validationMessage = ""
+                            }
+                        }
+                    },
+                    enabled = hostInput.isNotBlank() && portInput.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Accent,
+                        contentColor = Background,
+                        disabledContainerColor = PanelRaised,
+                        disabledContentColor = Muted
+                    )
+                ) {
+                    Text("SAVE SERVER")
+                }
+            }
+        }
+
+        Text("SAVED SERVERS  ·  ${bookmarks.size}", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        if (bookmarks.isEmpty()) {
+            Text("No saved servers yet. Add an address above to keep it here.", color = Muted, fontSize = 12.sp)
+        } else {
+            bookmarks.forEach { bookmark ->
+                Surface(
+                    color = Panel,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, Border)
+                ) {
+                    Row(
+                        Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(bookmark.host, color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("PORT  ${bookmark.port}", color = Muted, fontSize = 10.sp)
+                        }
+                        Button(
+                            onClick = {
+                                bookmarks = bookmarks.filterNot { it == bookmark }
+                                saveServerBookmarks(context, bookmarks)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = PanelRaised,
+                                contentColor = White
+                            )
+                        ) {
+                            Text("REMOVE")
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            "Bookmarks are stored locally. Server joining, status checks and multiplayer authentication are not connected yet.",
             color = Muted,
             fontSize = 11.sp
         )
