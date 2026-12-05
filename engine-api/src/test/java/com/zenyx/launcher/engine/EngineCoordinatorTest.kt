@@ -134,6 +134,11 @@ class EngineCoordinatorTest {
         }
 
         assertTrue(cancellationPropagated)
+        assertEquals(
+            "Cancelled operations must restore the previous stable state.",
+            EnginePhase.IDLE,
+            coordinator.state.value.phase
+        )
     }
 
     @Test
