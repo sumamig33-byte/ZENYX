@@ -1155,8 +1155,6 @@ private fun OptionDropdown(
     }
 }
 
-@Composable
-
 private suspend fun fetchMinecraftVersionOptions(): List<String> = withContext(Dispatchers.IO) {
     val connection = (URL("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
         .openConnection() as HttpURLConnection).apply {
@@ -1285,6 +1283,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
 @Composable
 private fun FeatureScreen(
     title: String,
