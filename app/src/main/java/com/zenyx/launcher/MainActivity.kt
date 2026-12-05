@@ -76,6 +76,10 @@ import com.zenyx.launcher.engine.EngineCoordinator
 import com.zenyx.launcher.engine.EngineSnapshot
 import com.zenyx.launcher.engine.UnavailableGameEngine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 private val Background = Color(0xFF1B1C20)
 private val Panel = Color(0xFF292B30)
@@ -999,8 +1003,27 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
     var loader by remember { mutableStateOf("Vanilla") }
     var message by remember { mutableStateOf("") }
 
-    val versionOptions = listOf("1.21.4", "1.21.1", "1.20.6", "1.20.4", "1.20.1", "1.19.4", "1.18.2", "1.16.5")
+    var versionOptions by remember { mutableStateOf(listOf("1.21.4", "1.21.1", "1.20.6", "1.20.4", "1.20.1", "1.19.4", "1.18.2", "1.16.5")) }
+    var versionStatus by remember { mutableStateOf("Loading official Minecraft version list…") }
+    var refreshVersions by remember { mutableStateOf(0) }
     val loaderOptions = listOf("Vanilla", "Fabric", "Forge", "NeoForge", "Quilt")
+
+    LaunchedEffect(refreshVersions) {
+        versionStatus = "Loading official Minecraft version list…"
+        runCatching { fetchMinecraftVersionOptions() }
+            .onSuccess { versions ->
+                if (versions.isNotEmpty()) {
+                    versionOptions = versions
+                    if (version !in versions) version = versions.first()
+                    versionStatus = "Official version list updated · ${versions.size} versions shown"
+                } else {
+                    versionStatus = "Official list was empty. Using saved presets."
+                }
+            }
+            .onFailure {
+                versionStatus = "Couldn't reach Mojang right now. Saved version presets are available."
+            }
+    }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1017,6 +1040,14 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
                     selected = version,
                     options = versionOptions,
                     onSelect = { version = it; message = "" }
+                )
+                Text(versionStatus, color = Muted, fontSize = 10.sp)
+                Text(
+                    "REFRESH OFFICIAL VERSION LIST",
+                    color = Accent,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { refreshVersions++ }.padding(vertical = 6.dp)
                 )
                 OptionDropdown(
                     label = "MOD LOADER",
@@ -1120,6 +1151,36 @@ private fun OptionDropdown(
 }
 
 @Composable
+
+private suspend fun fetchMinecraftVersionOptions(): List<String> = withContext(Dispatchers.IO) {
+    val connection = (URL("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
+        .openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 8000
+        readTimeout = 10000
+        setRequestProperty("Accept", "application/json")
+    }
+    try {
+        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val manifest = org.json.JSONObject(body)
+        val versions = manifest.getJSONArray("versions")
+        val releases = mutableListOf<String>()
+        val snapshots = mutableListOf<String>()
+        for (index in 0 until versions.length()) {
+            val item = versions.getJSONObject(index)
+            val id = item.getString("id")
+            when (item.getString("type")) {
+                "release" -> if (releases.size < 30) releases += id
+                "snapshot" -> if (snapshots.size < 10) snapshots += id
+            }
+            if (releases.size >= 30 && snapshots.size >= 10) break
+        }
+        (releases + snapshots).distinct()
+    } finally {
+        connection.disconnect()
+    }
+}
+
 private fun FeatureScreen(
     title: String,
     description: String,
