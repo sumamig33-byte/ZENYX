@@ -40,6 +40,12 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -486,6 +492,17 @@ private fun AccountsScreen(
     onUnavailable: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("zenyx_local_profile", Context.MODE_PRIVATE)
+    }
+    var profileName by remember(preferences) {
+        mutableStateOf(preferences.getString("profile_name", "").orEmpty())
+    }
+    var nameInput by remember(profileName) { mutableStateOf(profileName) }
+    var validationMessage by remember { mutableStateOf("") }
+    val validName = nameInput.matches(Regex("[A-Za-z0-9_]{3,16}"))
+
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -528,26 +545,75 @@ private fun AccountsScreen(
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("LOCAL PROFILE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                Text("Continue without signing in", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "A local profile can identify a launcher setup, but it does not prove Minecraft ownership or provide official multiplayer authentication.",
-                    color = Muted,
-                    fontSize = 11.sp
-                )
-                Surface(
-                    color = PanelRaised,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth().clickable { onUnavailable("Local profile creation") },
-                    border = BorderStroke(1.dp, Silver)
-                ) {
-                    Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                        Text("CONTINUE AS LOCAL · NOT CONNECTED", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Offline launcher identity", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                if (profileName.isNotBlank()) {
+                    Text("CURRENT PROFILE", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(profileName, color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Saved on this device only.", color = Muted, fontSize = 11.sp)
+                    Button(
+                        onClick = {
+                            preferences.edit().remove("profile_name").apply()
+                            profileName = ""
+                            nameInput = ""
+                            validationMessage = ""
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PanelRaised,
+                            contentColor = White
+                        )
+                    ) {
+                        Text("REMOVE LOCAL PROFILE")
+                    }
+                } else {
+                    Text(
+                        "Create a local name for this launcher. It is stored on this device and does not sign in to Minecraft.",
+                        color = Muted,
+                        fontSize = 11.sp
+                    )
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = {
+                            nameInput = it.filter { character -> character.isLetterOrDigit() || character == '_' }.take(16)
+                            validationMessage = ""
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Profile name") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            keyboardType = KeyboardType.Ascii
+                        )
+                    )
+                    if (validationMessage.isNotBlank()) {
+                        Text(validationMessage, color = Color(0xFFFFB4AB), fontSize = 11.sp)
+                    } else {
+                        Text("Use 3–16 letters, numbers or underscores.", color = Muted, fontSize = 10.sp)
+                    }
+                    Button(
+                        onClick = {
+                            if (validName) {
+                                preferences.edit().putString("profile_name", nameInput).apply()
+                                profileName = nameInput
+                                validationMessage = ""
+                            } else {
+                                validationMessage = "Enter 3–16 letters, numbers or underscores."
+                            }
+                        },
+                        enabled = validName,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Accent,
+                            contentColor = Background,
+                            disabledContainerColor = PanelRaised,
+                            disabledContentColor = Muted
+                        )
+                    ) {
+                        Text("SAVE LOCAL PROFILE")
                     }
                 }
             }
         }
         Text(
-            "Account services are not active in this preview. No credentials or account tokens are collected.",
+            "A local profile does not prove Minecraft ownership or provide official multiplayer authentication. Microsoft sign-in is not connected in this preview.",
             color = Muted,
             fontSize = 11.sp
         )
