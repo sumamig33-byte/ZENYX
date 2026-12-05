@@ -255,6 +255,14 @@ private fun HomeScreen(
     onUnavailable: (String) -> Unit,
     onNavigate: (String) -> Unit
 ) {
+    val context = LocalContext.current
+    val savedProfileCount = remember(context) {
+        runCatching {
+            val raw = context.getSharedPreferences("zenyx_version_profiles", Context.MODE_PRIVATE)
+                .getString("profiles", "[]") ?: "[]"
+            org.json.JSONArray(raw).length()
+        }.getOrDefault(0)
+    }
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -297,9 +305,9 @@ private fun HomeScreen(
         EngineStatusCard(snapshot = engineState, onRefresh = onRefreshEngine)
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("PROFILES", "0", Modifier.weight(1f))
-            MetricCard("DOWNLOADS", "0", Modifier.weight(1f))
-            MetricCard("MODS", "0", Modifier.weight(1f))
+            MetricCard("PROFILES", savedProfileCount.toString(), Modifier.weight(1f))
+            MetricCard("DOWNLOADS", "—", Modifier.weight(1f))
+            MetricCard("MODS", "—", Modifier.weight(1f))
         }
 
         Text("QUICK ACCESS", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
@@ -318,9 +326,9 @@ private fun HomeScreen(
             shadowElevation = 1.dp
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("No game profiles yet", color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Java game engine not connected", color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(5.dp))
-                Text("Installed versions and profiles will appear here when the Java engine is connected.", color = Muted, fontSize = 11.sp)
+                Text("Your saved launcher configurations are counted above. Installed game versions will appear here after engine integration.", color = Muted, fontSize = 11.sp)
                 Spacer(Modifier.height(12.dp))
                 Text("OPEN VERSION MANAGER  →", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onNavigate("Versions") })
