@@ -1059,6 +1059,7 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
 private fun FeatureScreen(
     title: String,
     description: String,
