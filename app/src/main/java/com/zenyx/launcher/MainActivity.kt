@@ -97,7 +97,7 @@ private val bottomDestinations = listOf(
 )
 
 private val drawerDestinations = listOf(
-    "Accounts", "Servers", "Skins", "Screenshots & Replays",
+    "Accounts", "Pocket Edition", "Servers", "Skins", "Screenshots & Replays",
     "Cloud Sync", "Performance Center", "Community Hub", "Diagnostics", "About"
 )
 
@@ -236,6 +236,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
                 "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
                 "Accounts" -> AccountsScreen(onUnavailable, Modifier.padding(innerPadding))
+                "Pocket Edition" -> PocketEditionScreen(Modifier.padding(innerPadding))
                 "Diagnostics" -> DiagnosticsScreen(Modifier.padding(innerPadding))
                 "Performance Center" -> PerformanceCenterScreen(Modifier.padding(innerPadding))
                 "About" -> AboutScreen(Modifier.padding(innerPadding))
@@ -614,6 +615,66 @@ private fun AccountsScreen(
         }
         Text(
             "A local profile does not prove Minecraft ownership or provide official multiplayer authentication. Microsoft sign-in is not connected in this preview.",
+            color = Muted,
+            fontSize = 11.sp
+        )
+    }
+}
+
+@Composable
+private fun PocketEditionScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val packageName = "com.mojang.minecraftpe"
+    val isInstalled = remember(context) {
+        context.packageManager.getLaunchIntentForPackage(packageName) != null
+    }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("POCKET EDITION", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Open the official Minecraft app from ZENYX.", color = Muted, fontSize = 12.sp)
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("MINECRAFT FOR ANDROID", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text(
+                    if (isInstalled) "Official Minecraft app detected" else "Minecraft app not detected",
+                    color = White,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    if (isInstalled) {
+                        "ZENYX can hand off to the official Android app. Your game, worlds and purchases remain managed by Minecraft."
+                    } else {
+                        "Install Minecraft from the official Google Play Store using your device, then return here. ZENYX does not download or include Minecraft game files."
+                    },
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+                if (isInstalled) {
+                    Button(
+                        onClick = {
+                            context.packageManager.getLaunchIntentForPackage(packageName)?.let(context::startActivity)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Accent,
+                            contentColor = Background
+                        )
+                    ) {
+                        Text("OPEN MINECRAFT")
+                    }
+                }
+            }
+        }
+        Text(
+            "This is an app handoff only. It does not merge Java and Bedrock accounts, transfer worlds, or provide Minecraft ownership.",
             color = Muted,
             fontSize = 11.sp
         )
