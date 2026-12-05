@@ -9,13 +9,14 @@
 - Bottom navigation for Home, Versions, Downloads, Mods, and Settings
 - Side navigation for secondary launcher sections
 - Initial navigation and feature-status screens
+- Minecraft version discovery from Mojang's official version manifest, with offline preset fallback
 - Read-only device diagnostics and refreshable memory metrics
 - Pocket Edition screen that detects and opens the official Minecraft Android app when installed
 - Engine integration contract with a safe disconnected-engine state
 - Unit tests for memory calculations and engine lifecycle behavior
 - GitHub Actions workflow that runs unit tests before building the debug APK
 
-The launcher UI and official Bedrock app handoff are implemented. Minecraft Java engine integration, Microsoft authentication, Java game downloads, and cloud services are **not** connected yet.
+The launcher UI and official Bedrock app handoff are implemented. Minecraft Java engine integration, Microsoft authentication, Java game downloads, mod installation, and cloud services are **not** connected yet. Version discovery currently reads metadata only; it does not download or install game files.
 
 ## Planned platform
 
