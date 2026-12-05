@@ -10,12 +10,11 @@ on:
 permissions:
   contents: read
 
-
 jobs:
   build:
-    name: Build ZENYX debug APK
+    name: Validate and build ZENYX
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
@@ -31,10 +30,20 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Run unit tests and build debug APK
-        run: gradle testDebugUnitTest assembleDebug
+      - name: Run Android lint, unit tests, and build debug APK
+        run: gradle lintDebug testDebugUnitTest assembleDebug
+
+      - name: Upload Android lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenyx-android-lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: zenyx-debug-apk
