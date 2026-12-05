@@ -96,8 +96,13 @@ class EngineCoordinator(private val engine: GameEngine) {
 
     private suspend fun <T> serialized(block: suspend () -> T): T {
         operationLock.lock()
+        val previousState = _state.value
         try {
             return block()
+        } catch (cancelled: CancellationException) {
+            // Do not leave the UI stuck in CHECKING/INSTALLING/LAUNCHING after cancellation.
+            _state.value = previousState
+            throw cancelled
         } finally {
             operationLock.unlock()
         }
