@@ -36,7 +36,7 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [ ] Store tokens using Android secure storage; never collect Microsoft passwords
 - [ ] Check account identity and Minecraft entitlement before official Java launch
 - [ ] Add local/offline profiles with clear limitations
-- [ ] Detect the official Minecraft Android app and provide a safe Bedrock handoff
+- [x] Detect the official Minecraft Android app and provide a safe Bedrock handoff
 
 ## Phase 4 — Content and in-game services
 
