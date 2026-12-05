@@ -1,5 +1,6 @@
 package com.zenyx.launcher
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
@@ -7,6 +8,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.widget.Toast
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -39,6 +41,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -238,7 +243,7 @@ private fun ZenyxApp(onUnavailable: (String) -> Unit) {
                 "Versions" -> VersionProfilesScreen(Modifier.padding(innerPadding))
                 "Downloads" -> FeatureScreen("Downloads", "Your download queue and progress will appear here.", onUnavailable, Modifier.padding(innerPadding))
                 "Mods" -> FeatureScreen("Mod Manager", "Manage compatible mods, loaders and dependencies.", onUnavailable, Modifier.padding(innerPadding))
-                "Settings" -> FeatureScreen("Settings", "Launcher, graphics, controls and account preferences.", onUnavailable, Modifier.padding(innerPadding))
+                "Settings" -> SettingsScreen(Modifier.padding(innerPadding))
                 "Accounts" -> AccountsScreen(onUnavailable, Modifier.padding(innerPadding))
                 "Pocket Edition" -> PocketEditionScreen(Modifier.padding(innerPadding))
                 "Servers" -> ServersScreen(Modifier.padding(innerPadding))
@@ -1178,6 +1183,105 @@ private suspend fun fetchMinecraftVersionOptions(): List<String> = withContext(D
         (releases + snapshots).distinct()
     } finally {
         connection.disconnect()
+    }
+}
+
+
+@Composable
+private fun SettingsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val window = activity?.window
+    val preferences = remember(context) {
+        context.getSharedPreferences("zenyx_settings", Context.MODE_PRIVATE)
+    }
+    var keepScreenAwake by remember(preferences) {
+        mutableStateOf(preferences.getBoolean("keep_screen_awake", false))
+    }
+    var showClearDataDialog by remember { mutableStateOf(false) }
+
+    androidx.compose.runtime.DisposableEffect(window, keepScreenAwake) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        val wasEnabled = window?.let { it.attributes.flags and flag != 0 } ?: false
+        if (keepScreenAwake) window?.addFlags(flag) else window?.clearFlags(flag)
+        onDispose {
+            if (wasEnabled) window?.addFlags(flag) else window?.clearFlags(flag)
+        }
+    }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("SETTINGS", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Control launcher behavior on this device.", color = Muted, fontSize = 12.sp)
+
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    keepScreenAwake = !keepScreenAwake
+                    preferences.edit().putBoolean("keep_screen_awake", keepScreenAwake).apply()
+                }.padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("KEEP SCREEN AWAKE", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Prevent the display from sleeping while ZENYX is open.", color = Muted, fontSize = 11.sp)
+                }
+                Switch(
+                    checked = keepScreenAwake,
+                    onCheckedChange = {
+                        keepScreenAwake = it
+                        preferences.edit().putBoolean("keep_screen_awake", it).apply()
+                    }
+                )
+            }
+        }
+
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("LOCAL DATA", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("Remove saved launcher profiles and server bookmarks from this device.", color = Muted, fontSize = 11.sp)
+                Button(
+                    onClick = { showClearDataDialog = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = PanelRaised, contentColor = White)
+                ) {
+                    Text("CLEAR LOCAL LAUNCHER DATA")
+                }
+                Text("This does not uninstall ZENYX or delete Minecraft worlds and files owned by the official Minecraft app.", color = Muted, fontSize = 10.sp)
+            }
+        }
+
+        Text("More graphics, controls, account and game settings will become available when the Java engine is integrated.", color = Muted, fontSize = 11.sp)
+    }
+
+    if (showClearDataDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDataDialog = false },
+            title = { Text("Clear local launcher data?") },
+            text = { Text("This removes the local profile, saved version configurations and server bookmarks from ZENYX on this device. This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    listOf("zenyx_local_profile", "zenyx_version_profiles", "zenyx_server_bookmarks")
+                        .forEach { name -> context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply() }
+                    showClearDataDialog = false
+                    android.widget.Toast.makeText(context, "Local launcher data cleared.", Toast.LENGTH_SHORT).show()
+                }) { Text("CLEAR DATA") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDataDialog = false }) { Text("CANCEL") }
+            }
+        )
     }
 }
 
