@@ -501,7 +501,7 @@ private fun AccountsScreen(
     }
     var nameInput by remember(profileName) { mutableStateOf(profileName) }
     var validationMessage by remember { mutableStateOf("") }
-    val validName = nameInput.matches(Regex("[A-Za-z0-9_]{3,16}"))
+    val validName = LocalProfileRules.isValidName(nameInput)
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -573,7 +573,7 @@ private fun AccountsScreen(
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = {
-                            nameInput = it.filter { character -> character.isLetterOrDigit() || character == '_' }.take(16)
+                            nameInput = LocalProfileRules.sanitizeInput(it)
                             validationMessage = ""
                         },
                         modifier = Modifier.fillMaxWidth(),
