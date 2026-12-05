@@ -1,6 +1,6 @@
 # ZENYX
 
-**ZENYX** is an Android Minecraft launcher project focused on Java Edition, with an official-app handoff planned for Bedrock Edition.
+**ZENYX** is an Android Minecraft launcher project focused on Java Edition, with a safe handoff to the official Minecraft Android app for Bedrock Edition.
 
 ## Current implementation
 
@@ -10,16 +10,16 @@
 - Side navigation for secondary launcher sections
 - Initial navigation and feature-status screens
 - Read-only device diagnostics and refreshable memory metrics
+- Pocket Edition screen that detects and opens the official Minecraft Android app when installed
 - Engine integration contract with a safe disconnected-engine state
 - Unit tests for memory calculations and engine lifecycle behavior
 - GitHub Actions workflow that runs unit tests before building the debug APK
 
-The current dashboard is a UI foundation. It does **not** yet launch Minecraft, authenticate Microsoft accounts, download game content, or provide cloud services.
+The launcher UI and official Bedrock app handoff are implemented. Minecraft Java engine integration, Microsoft authentication, Java game downloads, and cloud services are **not** connected yet.
 
 ## Planned platform
 
 - Minecraft Java integration based on a reviewed and compatible launcher engine
-- Bedrock handoff to the official Minecraft Android app
 - Microsoft sign-in and entitlement-aware account handling
 - Version, profile, mod-loader, mod, shader, and resource-pack management
 - In-game content center and building downloader
