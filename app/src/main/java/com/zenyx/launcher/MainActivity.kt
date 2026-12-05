@@ -1272,7 +1272,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             text = { Text("This removes the local profile, saved version configurations and server bookmarks from ZENYX on this device. This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
-                    listOf("zenyx_local_profile", "zenyx_version_profiles", "zenyx_server_bookmarks")
+                    listOf("zenyx_local_profile", "zenyx_version_profiles", "zenyx_servers")
                         .forEach { name -> context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply() }
                     showClearDataDialog = false
                     android.widget.Toast.makeText(context, "Local launcher data cleared.", Toast.LENGTH_SHORT).show()
