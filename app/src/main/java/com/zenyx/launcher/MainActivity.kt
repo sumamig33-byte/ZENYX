@@ -991,29 +991,38 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
     var loader by remember { mutableStateOf("Vanilla") }
     var message by remember { mutableStateOf("") }
 
+    val versionOptions = listOf("1.21.4", "1.21.1", "1.20.6", "1.20.4", "1.20.1", "1.19.4", "1.18.2", "1.16.5")
+    val loaderOptions = listOf("Vanilla", "Fabric", "Forge", "NeoForge", "Quilt")
+
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("VERSION PROFILES", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("Create local launch configurations for the Minecraft versions you plan to use.", color = Muted, fontSize = 12.sp)
+        Text("Enter a profile name, then choose a Minecraft version and loader.", color = Muted, fontSize = 12.sp)
         Surface(color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
             border = BorderStroke(1.dp, Border)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("NEW PROFILE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 OutlinedTextField(value = name, onValueChange = { name = it.take(24); message = "" },
                     modifier = Modifier.fillMaxWidth(), label = { Text("Profile name") }, singleLine = true)
-                OutlinedTextField(value = version, onValueChange = { version = it.take(16); message = "" },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("Minecraft version") }, singleLine = true)
-                OutlinedTextField(value = loader, onValueChange = { loader = it.take(20); message = "" },
-                    modifier = Modifier.fillMaxWidth(), label = { Text("Loader (Vanilla, Fabric, Forge...)") }, singleLine = true)
+                OptionDropdown(
+                    label = "MINECRAFT VERSION",
+                    selected = version,
+                    options = versionOptions,
+                    onSelect = { version = it; message = "" }
+                )
+                OptionDropdown(
+                    label = "MOD LOADER",
+                    selected = loader,
+                    options = loaderOptions,
+                    onSelect = { loader = it; message = "" }
+                )
                 if (message.isNotBlank()) Text(message, color = Color(0xFFFFB4AB), fontSize = 11.sp)
                 Button(onClick = {
                     when {
                         !VersionProfileRules.isValidName(name) -> message = "Use 3–24 letters, numbers, spaces, _ or -."
-                        !VersionProfileRules.isValidVersion(version) -> message = "Enter a version such as 1.21.4 or 24w14a."
-                        !VersionProfileRules.isValidLoader(loader) -> message = "Enter a valid loader name."
                         profiles.any { it.name.equals(name.trim(), ignoreCase = true) } -> message = "A profile with this name already exists."
                         else -> {
-                            val profile = VersionProfile(name.trim(), version.trim(), loader.trim())
+                            val profile = VersionProfile(name.trim(), version, loader)
                             profiles = profiles + profile
                             selected = profile.name
                             saveVersionProfiles(context, profiles, selected)
@@ -1021,7 +1030,7 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
                             message = ""
                         }
                     }
-                }, enabled = name.isNotBlank() && version.isNotBlank() && loader.isNotBlank(),
+                }, enabled = name.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Background,
                         disabledContainerColor = PanelRaised, disabledContentColor = Muted)) {
                     Text("SAVE PROFILE")
@@ -1055,11 +1064,53 @@ private fun VersionProfilesScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Text("These are saved launcher configurations only. ZENYX does not yet download Minecraft versions, install loaders, create game directories or launch the game.", color = Muted, fontSize = 11.sp)
+        Text("Version and loader are selectable presets. These are saved launcher configurations only; downloads, loader installation, game directories and launching are not connected yet.", color = Muted, fontSize = 11.sp)
     }
 }
 
 @Composable
+private fun OptionDropdown(
+    label: String,
+    selected: String,
+    options: List<String>,
+    onSelect: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        Surface(
+            color = PanelRaised,
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
+            border = BorderStroke(1.dp, Border)
+        ) {
+            Row(
+                Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(selected, color = White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                }
+                Icon(Icons.Default.Tune, contentDescription = "Choose ${label.lowercase()}", tint = Muted)
+            }
+        }
+        androidx.compose.material3.DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            options.forEach { option ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 private fun FeatureScreen(
     title: String,
     description: String,
