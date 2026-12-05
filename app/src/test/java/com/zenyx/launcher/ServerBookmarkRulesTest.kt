@@ -21,6 +21,12 @@ class ServerBookmarkRulesTest {
     }
 
     @Test
+    fun rejectsInvalidIpv4OctetsAndNonAsciiHostnames() {
+        listOf("256.1.1.1", "192.168.1.999", "1.2.3", "1.2.3.4.5", "玩家.example")
+            .forEach { assertFalse("Should reject: $it", ServerBookmarkRules.isValidHost(it)) }
+    }
+
+    @Test
     fun acceptsOnlyValidTcpPortNumbers() {
         assertTrue(ServerBookmarkRules.isValidPort("1"))
         assertTrue(ServerBookmarkRules.isValidPort("25565"))
