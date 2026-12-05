@@ -10,6 +10,7 @@ This roadmap distinguishes the current code from planned work. A checkbox is mar
 - [x] Secondary side navigation drawer
 - [x] GitHub Actions debug APK workflow
 - [x] Read-only device diagnostics and refreshable memory metrics screens
+- [x] Add an account selection screen foundation with clear Microsoft and local-profile limitations
 - [x] Verify the latest application code build and unit tests on GitHub Actions
 - [ ] Install and smoke-test on physical Android devices
 
